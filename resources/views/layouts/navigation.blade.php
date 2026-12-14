@@ -1,3 +1,28 @@
+@php
+    // Íconos de línea (Heroicons, 24×24). Se pintan del color del texto que los rodea.
+    $trazos = [
+        'inicio'         => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
+        'comunicados'    => 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z',
+        'usuarios'       => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+        'calendario'     => 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+        'inhabiles'      => 'M8 7V3m8 4V3M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zM10 12l4 4m0-4l-4 4',
+        'grupos'         => 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z',
+        'entrada_salida' => 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4',
+        'ausencias'      => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01',
+        'vacaciones'     => 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z',
+        'carpeta'        => 'M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z',
+        'agregar'        => 'M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+        'descargas'      => 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4',
+        'noticias'       => 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z',
+        'imagen'         => 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+        'ajustes'        => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z',
+        'salir'          => 'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1',
+    ];
+    $icono = fn (string $nombre, string $clase = 'w-4 h-4') =>
+        '<svg class="' . $clase . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">'
+        . '<path stroke-linecap="round" stroke-linejoin="round" d="' . ($trazos[$nombre] ?? '') . '"/></svg>';
+@endphp
+
 <nav x-data="{ open: false, activeDropdown: null }"
      @click.away="activeDropdown = null"
      class="nav-root">
@@ -216,7 +241,8 @@
         }
         .mob-link:hover, .mob-link.active { background: rgba(255,255,255,.1); }
         .mob-link .mob-icon {
-            font-size: 15px; width: 22px; text-align: center;
+            width: 22px; display: flex; align-items: center; justify-content: center;
+            color: var(--gold-light); flex-shrink: 0;
         }
         .mob-divider { height: 1px; background: rgba(255,255,255,.08); margin: 8px 0; }
 
@@ -252,7 +278,7 @@
             @if(Auth::user()->hasAnyRole(['marketing', 'recursos_humanos', 'administrador']))
                 <a href="{{ route('comunicados.admin.index') }}"
                    class="nav-link {{ request()->routeIs('comunicados.admin.*') ? 'active' : '' }}">
-                    <span style="font-size:14px;">📣</span>
+                    {!! $icono('comunicados', 'w-3.5 h-3.5') !!}
                     Comunicados
                     @php $pendientesRevision = \App\Models\Comunicado::where('estado', 'en_revision')->where('revisor_id', auth()->id())->count(); @endphp
 @if($pendientesRevision)
@@ -277,21 +303,21 @@
                         <div class="panel-header">Gestión</div>
                         @if(Auth::user()->hasRole('administrador'))
                             <a href="{{ route('empleados.index') }}" class="panel-item {{ request()->routeIs('empleados.*') ? 'active' : '' }}">
-                                <div class="panel-item-icon" style="background:#f3eef5;">👥</div>
+                                <div class="panel-item-icon" style="background:#f3eef5; color:#6A2C75;">{!! $icono('usuarios') !!}</div>
                                 Gestionar Usuarios
                             </a>
                             <div class="panel-divider"></div>
                         @endif
                         <a href="{{ route('periodos.index') }}" class="panel-item {{ request()->routeIs('periodos.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#faf3e0;">📅</div>
+                            <div class="panel-item-icon" style="background:#faf3e0; color:#8a6a1f;">{!! $icono('calendario') !!}</div>
                             Gestionar Períodos
                         </a>
                         <a href="{{ route('dias_inhabiles.index') }}" class="panel-item {{ request()->routeIs('dias_inhabiles.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#fce8ee;">🗓️</div>
+                            <div class="panel-item-icon" style="background:#fce8ee; color:#AA4969;">{!! $icono('inhabiles') !!}</div>
                             Días Inhábiles
                         </a>
                         <a href="{{ route('grupos.index') }}" class="panel-item {{ request()->routeIs('grupos.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#e0eaff;">🫂</div>
+                            <div class="panel-item-icon" style="background:#e0eaff; color:#2b4c9b;">{!! $icono('grupos') !!}</div>
                             Grupos
                         </a>
                     </div>
@@ -312,15 +338,15 @@
                 <div class="nav-dropdown-panel" :class="{ 'show': activeDropdown === 'sol' }">
                     <div class="panel-header">Mis solicitudes</div>
                     <a href="{{ route('permissions.index') }}" class="panel-item {{ request()->routeIs('permissions.*') ? 'active' : '' }}">
-                        <div class="panel-item-icon" style="background:#e0eaff;">🚪</div>
+                        <div class="panel-item-icon" style="background:#e0eaff; color:#2b4c9b;">{!! $icono('entrada_salida') !!}</div>
                         Pase de Salida
                     </a>
                     <a href="{{ route('permisos.index') }}" class="panel-item {{ request()->routeIs('permisos.*') ? 'active' : '' }}">
-                        <div class="panel-item-icon" style="background:#faf3e0;">📋</div>
+                        <div class="panel-item-icon" style="background:#faf3e0; color:#8a6a1f;">{!! $icono('ausencias') !!}</div>
                         Control de Ausencias
                     </a>
                     <a href="{{ route('vacaciones.index') }}" class="panel-item {{ request()->routeIs('vacaciones.*') ? 'active' : '' }}">
-                        <div class="panel-item-icon" style="background:#e8f5ee;">🏖️</div>
+                        <div class="panel-item-icon" style="background:#e8f5ee; color:#1b6b38;">{!! $icono('vacaciones') !!}</div>
                         Vacaciones
                     </a>
                 </div>
@@ -341,20 +367,25 @@
                     <div class="nav-dropdown-panel" :class="{ 'show': activeDropdown === 'rh' }">
                         <div class="panel-header">Recursos Humanos</div>
                         <a href="{{ route('rh.index') }}" class="panel-item {{ request()->routeIs('rh.index') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#fce8ee;">🗂️</div>
+                            <div class="panel-item-icon" style="background:#fce8ee; color:#AA4969;">{!! $icono('carpeta') !!}</div>
                             Permisos RH
                         </a>
                         <a href="{{ route('solicitudes_permisos.index') }}" class="panel-item {{ request()->routeIs('solicitudes_permisos.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#faf3e0;">📁</div>
+                            <div class="panel-item-icon" style="background:#faf3e0; color:#8a6a1f;">{!! $icono('ausencias') !!}</div>
                             Control de Ausencias
                         </a>
                         <a href="{{ route('solicitudes_vacaciones.index') }}" class="panel-item {{ request()->routeIs('solicitudes_vacaciones.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#e8f5ee;">🏖️</div>
+                            <div class="panel-item-icon" style="background:#e8f5ee; color:#1b6b38;">{!! $icono('vacaciones') !!}</div>
                             Control de Vacaciones
                         </a>
                         <a href="{{ route('vacaciones.espontanea.create') }}" class="panel-item {{ request()->routeIs('vacaciones.espontanea.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#faf3e0;">📋</div>
+                            <div class="panel-item-icon" style="background:#faf3e0; color:#8a6a1f;">{!! $icono('agregar') !!}</div>
                             Registrar Vacación Espontánea
+                        </a>
+                        <div class="panel-divider"></div>
+                        <a href="{{ route('exportaciones.index') }}" class="panel-item {{ request()->routeIs('exportaciones.*') ? 'active' : '' }}">
+                            <div class="panel-item-icon" style="background:#f3eef5; color:#6A2C75;">{!! $icono('descargas') !!}</div>
+                            Mis exportaciones
                         </a>
                     </div>
                 </div>
@@ -375,11 +406,11 @@
                     <div class="nav-dropdown-panel" :class="{ 'show': activeDropdown === 'media' }">
                         <div class="panel-header">Contenido</div>
                         <a href="{{ route('noticias.index') }}" class="panel-item {{ request()->routeIs('noticias.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#f3eef5;">📰</div>
+                            <div class="panel-item-icon" style="background:#f3eef5; color:#6A2C75;">{!! $icono('noticias') !!}</div>
                             Noticias
                         </a>
                         <a href="{{ route('carrusel.index') }}" class="panel-item {{ request()->routeIs('carrusel.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#f3eef5;">🖼️</div>
+                            <div class="panel-item-icon" style="background:#f3eef5; color:#6A2C75;">{!! $icono('imagen') !!}</div>
                             Carrusel
                         </a>
                     </div>
@@ -411,14 +442,14 @@
                         <p class="profile-email">{{ Auth::user()->email }}</p>
                     </div>
                     <a href="{{ route('profile.edit') }}" class="panel-item">
-                        <div class="panel-item-icon" style="background:#f3eef5;">⚙️</div>
+                        <div class="panel-item-icon" style="background:#f3eef5; color:#6A2C75;">{!! $icono('ajustes') !!}</div>
                         Mi Perfil
                     </a>
                     <div class="panel-divider"></div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit" class="panel-item panel-item-danger" style="width:100%; text-align:left; background:none; border:none; cursor:pointer;">
-                            <div class="panel-item-icon" style="background:#fce8ee;">🚪</div>
+                            <div class="panel-item-icon" style="background:#fce8ee; color:#AA4969;">{!! $icono('salir') !!}</div>
                             Cerrar Sesión
                         </button>
                     </form>
@@ -461,11 +492,11 @@
             <div class="mob-section">
                 <p class="mob-section-label">General</p>
                 <a href="{{ route('dashboard') }}" class="mob-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                    <span class="mob-icon">🏠</span> Dashboard
+                    <span class="mob-icon">{!! $icono('inicio') !!}</span> Dashboard
                 </a>
                 @if(Auth::user()->hasAnyRole(['marketing', 'recursos_humanos', 'administrador']))
                     <a href="{{ route('comunicados.admin.index') }}" class="mob-link {{ request()->routeIs('comunicados.admin.*') ? 'active' : '' }}">
-                        <span class="mob-icon">📣</span> Comunicados
+                        <span class="mob-icon">{!! $icono('comunicados') !!}</span> Comunicados
                         @php $pendientesRevision = \App\Models\Comunicado::where('estado', 'en_revision')->where('revisor_id', auth()->id())->count(); @endphp
 @if($pendientesRevision)
     <span style="background:#D6A644; color:#473524; font-size:11px; font-weight:800; padding:1px 7px; border-radius:20px;">{{ $pendientesRevision }}</span>
@@ -480,13 +511,13 @@
             <div class="mob-section">
                 <p class="mob-section-label">Solicitudes</p>
                 <a href="{{ route('permissions.index') }}" class="mob-link {{ request()->routeIs('permissions.*') ? 'active' : '' }}">
-                    <span class="mob-icon">🚪</span> Pase de Salida
+                    <span class="mob-icon">{!! $icono('entrada_salida') !!}</span> Pase de Salida
                 </a>
                 <a href="{{ route('permisos.index') }}" class="mob-link {{ request()->routeIs('permisos.*') ? 'active' : '' }}">
-                    <span class="mob-icon">📋</span> Control de Ausencias
+                    <span class="mob-icon">{!! $icono('ausencias') !!}</span> Control de Ausencias
                 </a>
                 <a href="{{ route('vacaciones.index') }}" class="mob-link {{ request()->routeIs('vacaciones.*') ? 'active' : '' }}">
-                    <span class="mob-icon">🏖️</span> Vacaciones
+                    <span class="mob-icon">{!! $icono('vacaciones') !!}</span> Vacaciones
                 </a>
             </div>
 
@@ -497,17 +528,17 @@
                     <p class="mob-section-label">Administración</p>
                     @if(Auth::user()->hasRole('administrador'))
                         <a href="{{ route('empleados.index') }}" class="mob-link {{ request()->routeIs('empleados.*') ? 'active' : '' }}">
-                            <span class="mob-icon">👥</span> Gestionar Usuarios
+                            <span class="mob-icon">{!! $icono('usuarios') !!}</span> Gestionar Usuarios
                         </a>
                     @endif
                     <a href="{{ route('periodos.index') }}" class="mob-link {{ request()->routeIs('periodos.*') ? 'active' : '' }}">
-                        <span class="mob-icon">📅</span> Gestionar Períodos
+                        <span class="mob-icon">{!! $icono('calendario') !!}</span> Gestionar Períodos
                     </a>
                     <a href="{{ route('dias_inhabiles.index') }}" class="mob-link {{ request()->routeIs('dias_inhabiles.*') ? 'active' : '' }}">
-                        <span class="mob-icon">🗓️</span> Días Inhábiles
+                        <span class="mob-icon">{!! $icono('inhabiles') !!}</span> Días Inhábiles
                     </a>
                     <a href="{{ route('grupos.index') }}" class="mob-link {{ request()->routeIs('grupos.*') ? 'active' : '' }}">
-                        <span class="mob-icon">🫂</span> Grupos
+                        <span class="mob-icon">{!! $icono('grupos') !!}</span> Grupos
                     </a>
                 </div>
             @endif
@@ -518,16 +549,19 @@
                 <div class="mob-section">
                     <p class="mob-section-label">Recursos Humanos</p>
                     <a href="{{ route('rh.index') }}" class="mob-link {{ request()->routeIs('rh.index') ? 'active' : '' }}">
-                        <span class="mob-icon">🗂️</span> Permisos RH
+                        <span class="mob-icon">{!! $icono('carpeta') !!}</span> Permisos RH
                     </a>
                     <a href="{{ route('solicitudes_permisos.index') }}" class="mob-link {{ request()->routeIs('solicitudes_permisos.*') ? 'active' : '' }}">
-                        <span class="mob-icon">📁</span> Control de Ausencias
+                        <span class="mob-icon">{!! $icono('ausencias') !!}</span> Control de Ausencias
                     </a>
                     <a href="{{ route('solicitudes_vacaciones.index') }}" class="mob-link {{ request()->routeIs('solicitudes_vacaciones.*') ? 'active' : '' }}">
-                        <span class="mob-icon">🏖️</span> Control de Vacaciones
+                        <span class="mob-icon">{!! $icono('vacaciones') !!}</span> Control de Vacaciones
                     </a>
                     <a href="{{ route('vacaciones.espontanea.create') }}" class="mob-link {{ request()->routeIs('vacaciones.espontanea.*') ? 'active' : '' }}">
-                        <span class="mob-icon">📋</span> Vacación Espontánea
+                        <span class="mob-icon">{!! $icono('agregar') !!}</span> Vacación Espontánea
+                    </a>
+                    <a href="{{ route('exportaciones.index') }}" class="mob-link {{ request()->routeIs('exportaciones.*') ? 'active' : '' }}">
+                        <span class="mob-icon">{!! $icono('descargas') !!}</span> Mis exportaciones
                     </a>
                 </div>
             @endif
@@ -538,10 +572,10 @@
                 <div class="mob-section">
                     <p class="mob-section-label">Multimedia</p>
                     <a href="{{ route('noticias.index') }}" class="mob-link {{ request()->routeIs('noticias.*') ? 'active' : '' }}">
-                        <span class="mob-icon">📰</span> Noticias
+                        <span class="mob-icon">{!! $icono('noticias') !!}</span> Noticias
                     </a>
                     <a href="{{ route('carrusel.index') }}" class="mob-link {{ request()->routeIs('carrusel.*') ? 'active' : '' }}">
-                        <span class="mob-icon">🖼️</span> Carrusel
+                        <span class="mob-icon">{!! $icono('imagen') !!}</span> Carrusel
                     </a>
                 </div>
             @endif
@@ -551,12 +585,12 @@
             <div class="mob-section">
                 <p class="mob-section-label">Cuenta</p>
                 <a href="{{ route('profile.edit') }}" class="mob-link">
-                    <span class="mob-icon">⚙️</span> Mi Perfil
+                    <span class="mob-icon">{!! $icono('ajustes') !!}</span> Mi Perfil
                 </a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="mob-link" style="width:100%; text-align:left; background:none; border:none; cursor:pointer; color:rgba(255,180,180,.9);">
-                        <span class="mob-icon">🚪</span> Cerrar Sesión
+                        <span class="mob-icon">{!! $icono('salir') !!}</span> Cerrar Sesión
                     </button>
                 </form>
             </div>

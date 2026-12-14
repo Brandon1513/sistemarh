@@ -34,3 +34,6 @@ Schedule::command('queue:work --stop-when-empty --max-time=40 --tries=3')
 // Celebraciones: cumpleaños y aniversarios cada mañana, y la lista el día 1
 Schedule::command('celebraciones:publicar-dia')->dailyAt('07:00')->withoutOverlapping();
 Schedule::command('celebraciones:lista-mes')->monthlyOn(1, '07:05')->withoutOverlapping();
+
+// Exportaciones: borra las vencidas (7 días) y marca las atoradas
+Schedule::command('exportaciones:limpiar')->dailyAt('03:10');

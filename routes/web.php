@@ -5,6 +5,7 @@ use App\Http\Controllers\ComunicadoController;
 use App\Http\Controllers\CronController;
 use App\Http\Controllers\DiaInhabilController;
 use App\Http\Controllers\EmpleadoController;
+use App\Http\Controllers\ExportacionController;
 use App\Http\Controllers\FestejoController;
 use App\Http\Controllers\GrupoController;
 use App\Http\Controllers\LecturaComunicadoController;
@@ -35,8 +36,8 @@ Route::get('/noticias-publicas', [NoticiaController::class, 'publicIndex'])
     ->middleware('auth')
     ->name('noticias.public');
 
-    // El empleado abrió un comunicado (lo llaman el dashboard y "Ver todos")
-    Route::post('/comunicados/{comunicado}/leido', LecturaComunicadoController::class)
+// El empleado abrió un comunicado (lo llaman el dashboard y "Ver todos")
+Route::post('/comunicados/{comunicado}/leido', LecturaComunicadoController::class)
     ->middleware(['auth', 'throttle:60,1'])
     ->name('comunicados.leido');
 
@@ -229,25 +230,25 @@ Route::middleware('auth')
         Route::get('/{comunicado}/lecturas', 'lecturas')->name('lecturas');
     });
 
-    /*
+/*
     |--------------------------------------------------------------------------
     | Grupos para dirigir comunicados (los administra RH)
     |--------------------------------------------------------------------------
     */
 
-    Route::middleware(['auth', 'role:administrador|recursos_humanos'])
-        ->prefix('gestion/grupos')
-        ->name('grupos.')
-        ->controller(GrupoController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/nuevo', 'create')->name('create');
-            Route::post('/', 'store')->name('store');
-            Route::get('/{grupo}/editar', 'edit')->name('edit');
-            Route::put('/{grupo}', 'update')->name('update');
-            Route::patch('/{grupo}/toggle', 'toggle')->name('toggle');
-            Route::delete('/{grupo}', 'destroy')->name('destroy');
-        });
+Route::middleware(['auth', 'role:administrador|recursos_humanos'])
+    ->prefix('gestion/grupos')
+    ->name('grupos.')
+    ->controller(GrupoController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/nuevo', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{grupo}/editar', 'edit')->name('edit');
+        Route::put('/{grupo}', 'update')->name('update');
+        Route::patch('/{grupo}/toggle', 'toggle')->name('toggle');
+        Route::delete('/{grupo}', 'destroy')->name('destroy');
+    });
 
 /*
 |--------------------------------------------------------------------------
@@ -285,4 +286,14 @@ Route::get('/cron/{token}', CronController::class)
     ->middleware('throttle:10,1')
     ->name('cron');
 
-require __DIR__.'/auth.php';
+// Mis exportaciones: solo RH y administradores (cada quien ve y descarga solo las suyas)
+Route::middleware(['auth', 'role:administrador|recursos_humanos'])
+    ->prefix('exportaciones')
+    ->name('exportaciones.')
+    ->controller(ExportacionController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/{exportacion}/descargar', 'descargar')->name('descargar');
+    });
+    
+require __DIR__ . '/auth.php';

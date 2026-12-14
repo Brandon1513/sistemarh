@@ -9,16 +9,14 @@ use App\Jobs\GeneratePdfJob;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\PermissionsExport;
-use App\Jobs\ExportZipPaseSalidaJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Notification;
-use App\Jobs\ExportWeekPaseSalidaExcelJob;
-use App\Jobs\ExportPaseSalidaExcelLibroMJob;
 use Illuminate\Support\Facades\Gate;
 use App\Models\User;
 use App\Services\PasesService;
+use App\Models\Exportacion;
 
 class PermissionController extends Controller
 {
@@ -35,7 +33,7 @@ class PermissionController extends Controller
             $query = Permission::with('user', 'department')
                 ->where(function ($q) use ($user) {
                     $q->whereHas('user', fn($sq) => $sq->where('supervisor_id', $user->id))
-                      ->orWhere('user_id', $user->id);
+                        ->orWhere('user_id', $user->id);
                 });
         } else {
             $query = Permission::with('user', 'department')
@@ -91,7 +89,7 @@ class PermissionController extends Controller
     /**
      * Detalle de un permiso.
      */
-   public function show(Permission $permission)
+    public function show(Permission $permission)
     {
         Gate::authorize('view', $permission);
         return view('permissions.show', compact('permission'));
@@ -158,37 +156,22 @@ class PermissionController extends Controller
 
     public function export(Request $request)
     {
-        $userEmail = auth()->user()->email;
-        ExportPaseSalidaExcelLibroMJob::dispatch(
-            $request->input('search'),
-            $request->input('start_date'),
-            $request->input('end_date'),
-            $userEmail
-        );
-        return back()->with('success', 'Exportación solicitada. Recibirás un correo cuando esté lista.');
+        return Exportacion::solicitar('pases_libro', $request);
     }
 
     public function exportWeek()
     {
-        ExportWeekPaseSalidaExcelJob::dispatch(auth()->user()->email);
-        return back()->with('success', 'Exportación semanal solicitada. Recibirás un correo cuando esté lista.');
+        return Exportacion::solicitar('pases_semana');
+    }
+
+    public function downloadPDFsAsZip(Request $request)
+    {
+        return Exportacion::solicitar('pases_zip', $request);
     }
 
     public function downloadPDF(Permission $permission)
     {
         $pdf = Pdf::loadView('permissions.pdf', compact('permission'));
         return $pdf->download('permiso_' . $permission->id . '.pdf');
-    }
-
-    public function downloadPDFsAsZip(Request $request)
-    {
-        ExportZipPaseSalidaJob::dispatch(
-            $request->input('search'),
-            $request->input('start_date'),
-            $request->input('end_date'),
-            auth()->id(),
-            auth()->user()->email
-        );
-        return back()->with('success', 'Exportación ZIP solicitada. Recibirás un correo cuando esté lista.');
     }
 }
