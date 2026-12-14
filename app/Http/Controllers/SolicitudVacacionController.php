@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\ExportLibroMayorVacacionesJob;
-use App\Jobs\ExportWeekVacacionesJob;
+
 use App\Models\Department;
 use App\Models\PeriodoVacacion;
 use App\Models\SolicitudVacacion;
@@ -16,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use App\Models\User;
 use App\Models\Sede;
+use App\Models\Exportacion;
 
 class SolicitudVacacionController extends Controller
 {
@@ -27,8 +27,8 @@ class SolicitudVacacionController extends Controller
 
         if ($user->hasRole('jefe')) {
             $query->where(function ($q) use ($user) {
-                $q->whereHas('empleado', fn ($sq) => $sq->where('supervisor_id', $user->id))
-                ->orWhere('empleado_id', $user->id);
+                $q->whereHas('empleado', fn($sq) => $sq->where('supervisor_id', $user->id))
+                    ->orWhere('empleado_id', $user->id);
             });
         } else {
             $query->where('empleado_id', $user->id);
@@ -36,7 +36,7 @@ class SolicitudVacacionController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->whereHas('empleado', fn ($q) => $q->where('name', 'like', "%{$search}%"));
+            $query->whereHas('empleado', fn($q) => $q->where('name', 'like', "%{$search}%"));
         }
 
         if ($request->filled('estado')) {
@@ -136,7 +136,7 @@ class SolicitudVacacionController extends Controller
 
         if ($request->filled('search')) {
             $search = $request->input('search');
-            $query->whereHas('empleado', fn ($q) => $q->where('name', 'like', "%{$search}%"));
+            $query->whereHas('empleado', fn($q) => $q->where('name', 'like', "%{$search}%"));
         }
 
         if ($request->filled('start_date') && $request->filled('end_date')) {
@@ -164,62 +164,62 @@ class SolicitudVacacionController extends Controller
         return view('solicitudes_vacaciones.show', compact('vacation'));
     }
     /**
- * Formulario de RH para registrar una vacación espontánea en nombre de un empleado.
- */
-public function createEspontanea()
-{
-    $empleados = User::with(['departamento', 'sede'])
-        ->whereNotNull('fecha_ingreso')
-        ->orderBy('name')
-        ->get();
+     * Formulario de RH para registrar una vacación espontánea en nombre de un empleado.
+     */
+    public function createEspontanea()
+    {
+        $empleados = User::with(['departamento', 'sede'])
+            ->whereNotNull('fecha_ingreso')
+            ->orderBy('name')
+            ->get();
 
-    // Periodos con días disponibles, agrupados por empleado para el JavaScript de la vista
-    $periodosPorEmpleado = PeriodoVacacion::whereIn('empleado_id', $empleados->pluck('id'))
-        ->where('dias_disponibles', '>', 0)
-        ->where('activo', 1)
-        ->orderBy('anio', 'desc')
-        ->get(['empleado_id', 'anio', 'dias_corresponden', 'dias_disponibles'])
-        ->groupBy('empleado_id')
-        ->map(fn ($periodos) => $periodos->map->only(['anio', 'dias_corresponden', 'dias_disponibles'])->values())
-        ->toArray();
+        // Periodos con días disponibles, agrupados por empleado para el JavaScript de la vista
+        $periodosPorEmpleado = PeriodoVacacion::whereIn('empleado_id', $empleados->pluck('id'))
+            ->where('dias_disponibles', '>', 0)
+            ->where('activo', 1)
+            ->orderBy('anio', 'desc')
+            ->get(['empleado_id', 'anio', 'dias_corresponden', 'dias_disponibles'])
+            ->groupBy('empleado_id')
+            ->map(fn($periodos) => $periodos->map->only(['anio', 'dias_corresponden', 'dias_disponibles'])->values())
+            ->toArray();
 
-    // Festivos de cada sede, del año pasado al siguiente (se permiten fechas pasadas)
-    $festivosPorSede = Sede::pluck('id')
-        ->mapWithKeys(fn ($id) => [$id => CalendarioLaboral::festivosEntre(now()->year - 1, now()->year + 1, $id)])
-        ->toArray();
+        // Festivos de cada sede, del año pasado al siguiente (se permiten fechas pasadas)
+        $festivosPorSede = Sede::pluck('id')
+            ->mapWithKeys(fn($id) => [$id => CalendarioLaboral::festivosEntre(now()->year - 1, now()->year + 1, $id)])
+            ->toArray();
 
-    return view('solicitudes_vacaciones.create-espontanea', compact('empleados', 'periodosPorEmpleado', 'festivosPorSede'));
-}
+        return view('solicitudes_vacaciones.create-espontanea', compact('empleados', 'periodosPorEmpleado', 'festivosPorSede'));
+    }
 
-/**
- * Guarda la vacación espontánea registrada por RH.
- */
-public function storeEspontanea(Request $request, VacacionesService $vacaciones)
-{
-    $datos = $request->validate([
-        'empleado_id'                => 'required|exists:users,id',
-        'dias_solicitados'           => 'required|integer|min:1',
-        'fecha_inicio_vacaciones'    => 'required|date',
-        'fecha_termino_vacaciones'   => 'required|date|after_or_equal:fecha_inicio_vacaciones',
-        'periodo_correspondiente'    => 'required|integer',
-        'fecha_presentarse_trabajar' => 'required|date',
-    ]);
+    /**
+     * Guarda la vacación espontánea registrada por RH.
+     */
+    public function storeEspontanea(Request $request, VacacionesService $vacaciones)
+    {
+        $datos = $request->validate([
+            'empleado_id'                => 'required|exists:users,id',
+            'dias_solicitados'           => 'required|integer|min:1',
+            'fecha_inicio_vacaciones'    => 'required|date',
+            'fecha_termino_vacaciones'   => 'required|date|after_or_equal:fecha_inicio_vacaciones',
+            'periodo_correspondiente'    => 'required|integer',
+            'fecha_presentarse_trabajar' => 'required|date',
+        ]);
 
-    $empleado = User::findOrFail($datos['empleado_id']);
+        $empleado = User::findOrFail($datos['empleado_id']);
 
-    $vacaciones->registrarEspontanea(
-        $empleado,
-        auth()->user(),
-        (int) $datos['periodo_correspondiente'],
-        $datos['fecha_inicio_vacaciones'],
-        $datos['fecha_termino_vacaciones'],
-        (int) $datos['dias_solicitados'],
-        $datos['fecha_presentarse_trabajar'],
-    );
+        $vacaciones->registrarEspontanea(
+            $empleado,
+            auth()->user(),
+            (int) $datos['periodo_correspondiente'],
+            $datos['fecha_inicio_vacaciones'],
+            $datos['fecha_termino_vacaciones'],
+            (int) $datos['dias_solicitados'],
+            $datos['fecha_presentarse_trabajar'],
+        );
 
-    return redirect()->route('solicitudes_vacaciones.index')
-        ->with('success', "Vacación espontánea registrada para {$empleado->name}. El jefe directo recibirá notificación.");
-}
+        return redirect()->route('solicitudes_vacaciones.index')
+            ->with('success', "Vacación espontánea registrada para {$empleado->name}. El jefe directo recibirá notificación.");
+    }
 
     public function downloadPDF($id)
     {
@@ -231,21 +231,12 @@ public function storeEspontanea(Request $request, VacacionesService $vacaciones)
 
     public function export(Request $request)
     {
-        ExportLibroMayorVacacionesJob::dispatch(
-            $request->input('search'),
-            $request->input('start_date'),
-            $request->input('end_date'),
-            auth()->user()->email
-        );
-
-        return back()->with('success', 'El archivo está siendo procesado y será enviado por correo.');
+        return Exportacion::solicitar('vacaciones_libro', $request);
     }
 
     public function exportWeek()
     {
-        ExportWeekVacacionesJob::dispatch(auth()->user()->email);
-
-        return back()->with('success', 'La exportación de semana nominal está siendo procesada y será enviada por correo.');
+        return Exportacion::solicitar('vacaciones_semana');
     }
 
     /**

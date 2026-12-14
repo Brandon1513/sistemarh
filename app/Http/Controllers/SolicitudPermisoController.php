@@ -6,14 +6,12 @@ use App\Models\User;
 use App\Models\Department;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use App\Jobs\ExportPermisosJob;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\SolicitudPermiso;
-use App\Jobs\ExportZipPermisosJob;
-use App\Jobs\ExportWeekPermisosJob;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Services\PermisosService;
+use App\Models\Exportacion;
 
 
 class SolicitudPermisoController extends Controller
@@ -38,7 +36,7 @@ class SolicitudPermisoController extends Controller
             $query = SolicitudPermiso::with('empleado', 'departamento')
                 ->where(function ($q) use ($user) {
                     $q->whereHas('empleado', fn($sq) => $sq->where('supervisor_id', $user->id))
-                      ->orWhere('empleado_id', $user->id);
+                        ->orWhere('empleado_id', $user->id);
                 });
         } else {
             $query = SolicitudPermiso::with('empleado', 'departamento')
@@ -95,7 +93,7 @@ class SolicitudPermisoController extends Controller
     private function traslapaCon($query, $desde, $hasta)
     {
         return $query->whereDate('fecha_inicio', '<=', $hasta)
-                     ->whereDate('fecha_termino', '>=', $desde);
+            ->whereDate('fecha_termino', '>=', $desde);
     }
 
     /**
@@ -120,9 +118,9 @@ class SolicitudPermisoController extends Controller
         match ($vista) {
             'semana'            => $this->traslapaCon($query, $inicio, $fin),
             'pendientes'        => $query->where('estado', 'pendiente'),
-            'semana_pendientes' => $query->where(fn ($q) => $q
+            'semana_pendientes' => $query->where(fn($q) => $q
                 ->where('estado', 'pendiente')
-                ->orWhere(fn ($w) => $this->traslapaCon($w, $inicio, $fin))),
+                ->orWhere(fn($w) => $this->traslapaCon($w, $inicio, $fin))),
             default             => null, // todas
         };
 
@@ -230,31 +228,16 @@ class SolicitudPermisoController extends Controller
 
     public function export(Request $request)
     {
-        ExportPermisosJob::dispatch(
-            $request->input('search'),
-            $request->input('start_date'),
-            $request->input('end_date'),
-            auth()->id(),
-            auth()->user()->email
-        );
-        return redirect()->back()->with('success', 'Exportación en proceso. Recibirás una notificación cuando esté lista.');
+        return Exportacion::solicitar('ausencias_libro', $request);
     }
 
     public function exportWeek()
     {
-        ExportWeekPermisosJob::dispatch(auth()->id(), auth()->user()->email);
-        return redirect()->back()->with('success', 'Exportación semanal en proceso. Recibirás una notificación cuando esté lista.');
+        return Exportacion::solicitar('ausencias_semana');
     }
 
     public function downloadSolicitudesZIP(Request $request)
     {
-        ExportZipPermisosJob::dispatch(
-            $request->input('search'),
-            $request->input('start_date'),
-            $request->input('end_date'),
-            auth()->id(),
-            auth()->user()->email
-        );
-        return redirect()->back()->with('success', 'Exportación ZIP en proceso. Recibirás un correo cuando esté lista.');
+        return Exportacion::solicitar('ausencias_zip', $request);
     }
 }
