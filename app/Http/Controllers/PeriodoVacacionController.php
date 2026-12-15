@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\PeriodosVacacionesService as Periodos;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Log;
 
 class PeriodoVacacionController extends Controller
 {
@@ -23,7 +24,7 @@ class PeriodoVacacionController extends Controller
             $search = $request->input('search');
             $query->whereHas('empleado', function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('clave_empleado', 'like', "%{$search}%");
+                    ->orWhere('clave_empleado', 'like', "%{$search}%");
             });
         }
 
@@ -117,8 +118,18 @@ class PeriodoVacacionController extends Controller
             'dias_disponibles' => 'required|integer|min:0|max:' . $periodo->dias_corresponden,
         ]);
 
+        $antes = $periodo->dias_disponibles;
         $periodo->dias_disponibles = $request->input('dias_disponibles');
         $periodo->save();
+
+        Log::info('Saldo de periodo editado a mano', [
+            'periodo' => $periodo->id,
+            'empleado' => $periodo->empleado_id,
+            'anio' => $periodo->anio,
+            'antes' => $antes,
+            'despues' => $periodo->dias_disponibles,
+            'por' => auth()->id(),
+        ]);
 
         return redirect()->route('periodos.index')->with('success', 'El período ha sido actualizado correctamente.');
     }
@@ -126,10 +137,22 @@ class PeriodoVacacionController extends Controller
     /**
      * Elimina un período. Solo RH o administración.
      */
-    public function destroy(PeriodoVacacion $periodo)
+    public function destroy($id)
     {
         if (! auth()->user()->hasAnyRole(['administrador', 'recursos_humanos'])) {
             abort(403, 'No tienes permiso para eliminar períodos.');
+        }
+
+        $periodo = PeriodoVacacion::findOrFail($id);
+
+        $conSolicitudes = \App\Models\SolicitudVacacion::where('empleado_id', $periodo->empleado_id)
+            ->where('periodo_correspondiente', $periodo->anio)
+            ->whereIn('estado', ['pendiente', 'aprobado'])
+            ->exists();
+
+        if ($conSolicitudes) {
+            return redirect()->route('periodos.index')
+                ->with('warning', "El período {$periodo->anio} tiene solicitudes de vacaciones, así que no se puede eliminar. Si ya no debe usarse, inactívalo.");
         }
 
         $periodo->delete();
@@ -169,7 +192,7 @@ class PeriodoVacacionController extends Controller
                 'dias_corresponden' => $dias,
                 'dias_disponibles'  => $dias,
                 'nota'              => $nota,
-            ], fn ($v) => $v !== null);
+            ], fn($v) => $v !== null);
         }
 
         return response()->json($response);
