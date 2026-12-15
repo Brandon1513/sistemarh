@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
-use App\Models\User;
-use Illuminate\Http\Request;
-use App\Models\PeriodoVacacion;
-use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\PeriodosVacacionesExport;
-use Illuminate\Support\Facades\Log;
+use App\Models\PeriodoVacacion;
+use App\Models\User;
+use App\Services\PeriodosVacacionesService as Periodos;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PeriodoVacacionController extends Controller
 {
@@ -49,11 +48,13 @@ class PeriodoVacacionController extends Controller
     public function create()
     {
         $usuarios = User::whereNotNull('fecha_ingreso')->orderBy('name')->get();
+
         return view('periodos.create', compact('usuarios'));
     }
 
     /**
      * Guarda los períodos para los empleados seleccionados.
+     * A quien ya tenga el periodo de ese año no se le crea otro, y se avisa quiénes fueron.
      */
     public function store(Request $request)
     {
@@ -63,26 +64,31 @@ class PeriodoVacacionController extends Controller
             'anio'          => 'required|integer|min:2000|max:2100',
         ]);
 
-        foreach ($request->empleado_id as $empleadoId) {
-            // Evitar duplicados: si ya existe el período para ese empleado y año, lo omitimos
-            $existe = PeriodoVacacion::where('empleado_id', $empleadoId)
-                ->where('anio', $request->anio)
-                ->exists();
+        $anio = (int) $request->anio;
+        $creados = 0;
+        $yaTenian = [];
 
-            if ($existe) continue;
-
-            $diasCorresponden = $this->calcularDiasCorrespondenSegunAntiguedad($empleadoId, $request->anio);
-
-            PeriodoVacacion::create([
-                'empleado_id'       => $empleadoId,
-                'anio'              => $request->anio,
-                'dias_corresponden' => $diasCorresponden,
-                'dias_disponibles'  => $diasCorresponden,
-                'activo'            => 1,
-            ]);
+        foreach (User::whereIn('id', $request->empleado_id)->get() as $empleado) {
+            if (Periodos::crearSiNoExiste($empleado, $anio)) {
+                $creados++;
+            } else {
+                $yaTenian[] = $empleado->name;
+            }
         }
 
-        return redirect()->route('periodos.index')->with('success', 'Períodos de vacaciones guardados exitosamente.');
+        $respuesta = redirect()->route('periodos.index');
+
+        if ($creados) {
+            $respuesta->with('success', $creados === 1
+                ? "Se creó 1 período {$anio}."
+                : "Se crearon {$creados} períodos {$anio}.");
+        }
+
+        if ($yaTenian) {
+            $respuesta->with('warning', "Ya tenían su período {$anio}, así que no se les creó otro: " . implode(', ', $yaTenian) . '.');
+        }
+
+        return $respuesta;
     }
 
     /**
@@ -93,7 +99,7 @@ class PeriodoVacacionController extends Controller
         $user    = auth()->user();
         $periodo = PeriodoVacacion::with('empleado')->findOrFail($id);
 
-        if ($periodo->empleado_id !== $user->id && !$user->hasAnyRole(['administrador', 'recursos_humanos'])) {
+        if ($periodo->empleado_id !== $user->id && ! $user->hasAnyRole(['administrador', 'recursos_humanos'])) {
             abort(403, 'No tienes permiso para editar esta solicitud.');
         }
 
@@ -118,12 +124,12 @@ class PeriodoVacacionController extends Controller
     }
 
     /**
-     * Elimina un período.
+     * Elimina un período. Solo RH o administración.
      */
     public function destroy(PeriodoVacacion $periodo)
     {
-        if ($periodo->empleado_id !== auth()->id()) {
-            abort(403, 'No tienes permiso para eliminar esta solicitud.');
+        if (! auth()->user()->hasAnyRole(['administrador', 'recursos_humanos'])) {
+            abort(403, 'No tienes permiso para eliminar períodos.');
         }
 
         $periodo->delete();
@@ -133,44 +139,37 @@ class PeriodoVacacionController extends Controller
 
     /**
      * Calcula los días que corresponden a cada empleado seleccionado (llamado via fetch/AJAX).
+     * También avisa si ya tiene el período de ese año.
      */
     public function calculateDays(Request $request)
     {
         $empleadoIds = $request->input('empleado_ids', []);
-        $anio        = $request->input('anio');
+        $anio        = (int) $request->input('anio');
         $response    = [];
 
-        if (empty($empleadoIds) || !$anio) {
+        if (empty($empleadoIds) || ! $anio) {
             return response()->json([]);
         }
 
-        foreach ($empleadoIds as $empleadoId) {
-            $empleado = User::find($empleadoId);
+        $existentes = PeriodoVacacion::whereIn('empleado_id', $empleadoIds)->where('anio', $anio)->pluck('empleado_id')->flip();
 
-            // Si el empleado no existe o no tiene fecha de ingreso, lo saltamos
-            if (!$empleado || !$empleado->fecha_ingreso) continue;
+        foreach (User::whereIn('id', $empleadoIds)->whereNotNull('fecha_ingreso')->get() as $empleado) {
+            $antiguedad = Periodos::antiguedad($empleado, $anio);
+            $dias = Periodos::diasCorresponden($antiguedad);
 
-            $fechaIngreso = Carbon::parse($empleado->fecha_ingreso);
-            $antiguedad   = (int) $anio - (int) $fechaIngreso->year;
-
-            // Antigüedad mínima de 1 año para tener días
-            if ($antiguedad < 1) {
-                $response[] = [
-                    'empleado'        => $empleado->name,
-                    'dias_corresponden' => 0,
-                    'dias_disponibles'  => 0,
-                    'nota'            => 'Menos de 1 año de antigüedad en ' . $anio,
-                ];
-                continue;
+            $nota = null;
+            if ($existentes->has($empleado->id)) {
+                $nota = "Ya tiene su período {$anio}: no se creará otro";
+            } elseif ($antiguedad < 1) {
+                $nota = "Menos de 1 año de antigüedad en {$anio}";
             }
 
-            $dias = $this->calcularDiasCorresponden($antiguedad);
-
-            $response[] = [
+            $response[] = array_filter([
                 'empleado'          => $empleado->name,
                 'dias_corresponden' => $dias,
                 'dias_disponibles'  => $dias,
-            ];
+                'nota'              => $nota,
+            ], fn ($v) => $v !== null);
         }
 
         return response()->json($response);
@@ -182,7 +181,7 @@ class PeriodoVacacionController extends Controller
     public function toggleActivo($id)
     {
         $periodo         = PeriodoVacacion::findOrFail($id);
-        $periodo->activo = !$periodo->activo;
+        $periodo->activo = ! $periodo->activo;
         $periodo->save();
 
         return redirect()->back()->with('success', 'Estado del período actualizado correctamente.');
@@ -194,79 +193,5 @@ class PeriodoVacacionController extends Controller
     public function export()
     {
         return Excel::download(new PeriodosVacacionesExport, 'periodos-vacaciones.xlsx');
-    }
-
-    /**
-     * Job/Comando: activa períodos automáticamente en el aniversario del empleado.
-     */
-    public function activarPeriodosAutomáticamente()
-    {
-        $hoy      = Carbon::now();
-        $empleados = User::whereNotNull('fecha_ingreso')->get();
-
-        Log::info("Revisión automática de períodos — {$hoy->toDateString()} — {$empleados->count()} empleados.");
-
-        foreach ($empleados as $empleado) {
-            $fechaIngreso = Carbon::parse($empleado->fecha_ingreso);
-
-            if ($fechaIngreso->day !== $hoy->day || $fechaIngreso->month !== $hoy->month) continue;
-
-            Log::info("Empleado {$empleado->id} cumple aniversario hoy.");
-
-            $anioActual = $hoy->year;
-            $periodo    = PeriodoVacacion::where('empleado_id', $empleado->id)
-                ->where('anio', $anioActual)
-                ->first();
-
-            if ($periodo) {
-                if (!$periodo->activo) {
-                    $periodo->activo = 1;
-                    $periodo->save();
-                    Log::info("Período {$anioActual} ACTIVADO para empleado {$empleado->id}.");
-                }
-            } else {
-                $antiguedad          = $anioActual - $fechaIngreso->year;
-                $diasCorrespondientes = $this->calcularDiasCorresponden($antiguedad);
-
-                PeriodoVacacion::create([
-                    'empleado_id'       => $empleado->id,
-                    'anio'              => $anioActual,
-                    'dias_corresponden' => $diasCorrespondientes,
-                    'dias_disponibles'  => $diasCorrespondientes,
-                    'activo'            => 1,
-                ]);
-                Log::info("Nuevo período {$anioActual} CREADO para empleado {$empleado->id}.");
-            }
-        }
-
-        return response()->json(['message' => 'Revisión y activación de períodos completada.']);
-    }
-
-    // ─── Helpers privados ────────────────────────────────────────────────────
-
-    private function calcularDiasCorrespondenSegunAntiguedad($empleadoId, $anio)
-    {
-        $empleado = User::find($empleadoId);
-        if (!$empleado || !$empleado->fecha_ingreso) return 0;
-
-        $antiguedad = (int) $anio - (int) Carbon::parse($empleado->fecha_ingreso)->year;
-        return $this->calcularDiasCorresponden($antiguedad);
-    }
-
-    private function calcularDiasCorresponden($antiguedad)
-    {
-        if ($antiguedad <= 0)  return 0;
-        if ($antiguedad == 1)  return 12;
-        if ($antiguedad == 2)  return 14;
-        if ($antiguedad == 3)  return 16;
-        if ($antiguedad == 4)  return 18;
-        if ($antiguedad == 5)  return 20;
-        if ($antiguedad <= 10) return 22;
-        if ($antiguedad <= 15) return 24;
-        if ($antiguedad <= 20) return 26;
-        if ($antiguedad <= 25) return 28;
-        if ($antiguedad <= 30) return 30;
-        if ($antiguedad <= 35) return 32;
-        return 32;
     }
 }
