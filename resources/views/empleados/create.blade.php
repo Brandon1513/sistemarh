@@ -138,14 +138,14 @@
                                 <input id="name" name="name" type="text" value="{{ old('name') }}"
                                     class="field-input {{ $errors->has('name') ? 'err' : '' }}"
                                     placeholder="Ej. Juan García López" required autofocus>
-                                @error('name')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('name')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                             <div class="col-span-2 field">
                                 <label class="field-label">Foto de Perfil <span class="opt">Opcional</span></label>
                                 <div class="dropzone" id="dropzone">
                                     <input type="file" id="foto_perfil" name="foto_perfil" accept="image/*" onchange="previewImg(event)">
                                     <div id="dz-content">
-                                        <div class="dropzone-icon">📷</div>
+                                        <div class="dropzone-icon" style="color:var(--brand-mid);"><svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z"/></svg></div>
                                         <p><strong>Haz clic para subir</strong> o arrastra una imagen aquí</p>
                                         <p style="margin-top:4px;font-size:12px;">PNG, JPG, WEBP hasta 2MB</p>
                                     </div>
@@ -154,7 +154,7 @@
                                     <img id="preview-img" src="" alt="Preview">
                                     <p style="font-size:12px;color:var(--muted);" id="preview-name"></p>
                                 </div>
-                                @error('foto_perfil')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('foto_perfil')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                         </div>
                     </div>
@@ -167,24 +167,25 @@
                         </p>
                         <div class="form-grid">
                             <div class="field">
-                                <label class="field-label" for="clave_empleado">Clave de Empleado <span class="req">*</span></label>
-                                <input id="clave_empleado" name="clave_empleado" type="text" value="{{ old('clave_empleado') }}"
+                                <label class="field-label" for="clave_empleado">Número de empleado <span class="req">*</span></label>
+                                <input id="clave_empleado" name="clave_empleado" type="text" inputmode="numeric" value="{{ old('clave_empleado') }}"
                                     class="field-input {{ $errors->has('clave_empleado') ? 'err' : '' }}"
-                                    placeholder="Ej. EMP-0042" required>
-                                @error('clave_empleado')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                    placeholder="Ej. 0042">
+                                <span class="field-hint">Con este número inicia sesión. Solo dígitos.</span>
+                                @error('clave_empleado')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                             <div class="field">
                                 <label class="field-label" for="fecha_ingreso">Fecha de Ingreso <span class="req">*</span></label>
                                 <input id="fecha_ingreso" name="fecha_ingreso" type="date" value="{{ old('fecha_ingreso') }}"
                                     class="field-input {{ $errors->has('fecha_ingreso') ? 'err' : '' }}" required>
-                                @error('fecha_ingreso')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('fecha_ingreso')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                             <div class="col-span-2 field">
                                 <label class="field-label" for="puesto_empleado">Puesto <span class="req">*</span></label>
                                 <input id="puesto_empleado" name="puesto_empleado" type="text" value="{{ old('puesto_empleado') }}"
                                     class="field-input {{ $errors->has('puesto_empleado') ? 'err' : '' }}"
                                     placeholder="Ej. Desarrollador Frontend" required>
-                                @error('puesto_empleado')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('puesto_empleado')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                             <div class="field">
                                 <label class="field-label" for="departamento_id">Departamento <span class="req">*</span></label>
@@ -195,7 +196,7 @@
                                         <option value="{{ $dep->id }}" {{ old('departamento_id') == $dep->id ? 'selected' : '' }}>{{ $dep->name }}</option>
                                     @endforeach
                                 </select>
-                                @error('departamento_id')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('departamento_id')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                             <div class="field">
                                 <label class="field-label" for="supervisor_id">Jefe directo <span class="req">*</span></label>
@@ -206,7 +207,7 @@
                                         <option value="{{ $supervisor->id }}" {{ old('supervisor_id') == $supervisor->id ? 'selected' : '' }}>{{ $supervisor->name }}</option>
                                     @endforeach
                                 </select>
-                                @error('supervisor_id')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('supervisor_id')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                             <div class="field">
                                 <label class="field-label" for="sede_id">Sede <span class="req">*</span></label>
@@ -217,7 +218,7 @@
                                         <option value="{{ $sede->id }}" {{ old('sede_id') == $sede->id ? 'selected' : '' }}>{{ $sede->nombre }}</option>
                                     @endforeach
                                 </select>
-                                @error('sede_id')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('sede_id')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                             <div class="field">
                                 <label class="field-label" for="turno">Turno <span class="opt">Opcional</span></label>
@@ -227,7 +228,7 @@
                                         <option value="{{ $valor }}" {{ old('turno') === $valor ? 'selected' : '' }}>{{ $nombre }}</option>
                                     @endforeach
                                 </select>
-                                @error('turno')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('turno')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                         </div>
                     </div>
@@ -235,7 +236,7 @@
                     {{-- Celebraciones --}}
                     <div class="form-section">
                         <p class="section-title">
-                            <span style="font-size:15px;">🎂</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15.546c-.523 0-1.046.151-1.5.454a2.704 2.704 0 0 1-3 0 2.704 2.704 0 0 0-3 0 2.704 2.704 0 0 1-3 0 2.704 2.704 0 0 0-3 0 2.704 2.704 0 0 1-3 0 2.701 2.701 0 0 0-1.5-.454M9 6v2m3-2v2m3-2v2M9 3h.01M12 3h.01M15 3h.01M21 21v-7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v7h18Zm-3-9v-2a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v2h12Z"/></svg>
                             Celebraciones
                         </p>
                         <div class="form-grid">
@@ -245,7 +246,7 @@
                                     max="{{ now()->subDay()->format('Y-m-d') }}"
                                     class="field-input {{ $errors->has('fecha_nacimiento') ? 'err' : '' }}">
                                 <span class="field-hint">Solo se publica el día y el mes, nunca el año.</span>
-                                @error('fecha_nacimiento')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('fecha_nacimiento')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
 
                             <div class="field" style="justify-content:flex-end;">
@@ -260,7 +261,7 @@
                             <div class="col-span-2 field">
                                 <label class="field-label">Foto oficial <span class="opt">Para las felicitaciones</span></label>
                                 <div class="oficial-row">
-                                    <div class="oficial-preview" id="oficial-preview">👤</div>
+                                    <div class="oficial-preview" id="oficial-preview" style="color:var(--gold);"><svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg></div>
                                     <div>
                                         <label class="upload-btn">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -271,7 +272,7 @@
                                         <p id="oficial-fname" style="font-size:12px;color:var(--muted);margin-top:4px;"></p>
                                     </div>
                                 </div>
-                                @error('foto_oficial')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('foto_oficial')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                         </div>
                     </div>
@@ -284,18 +285,19 @@
                         </p>
                         <div class="form-grid">
                             <div class="col-span-2 field">
-                                <label class="field-label" for="email">Correo Electrónico <span class="req">*</span></label>
+                                <label class="field-label" for="email">Correo de la empresa <span class="opt">Opcional</span></label>
                                 <input id="email" name="email" type="email" value="{{ old('email') }}"
                                     class="field-input {{ $errors->has('email') ? 'err' : '' }}"
-                                    placeholder="usuario@empresa.com" required>
-                                @error('email')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                    placeholder="nombre@dasavena.com">
+                                <span class="field-hint">Si no tiene correo @dasavena.com, déjalo vacío: entrará con su número de empleado y recibirá los avisos por la app.</span>
+                                @error('email')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                             <div class="field">
-                                <label class="field-label" for="password">Contraseña <span class="req">*</span></label>
+                                <label class="field-label" for="password">Contraseña <span class="opt">Opcional</span></label>
                                 <div class="input-wrap">
                                     <input id="password" name="password" type="password"
                                         class="field-input {{ $errors->has('password') ? 'err' : '' }}"
-                                        placeholder="Mínimo 8 caracteres" required autocomplete="new-password">
+                                        placeholder="Mínimo 8 caracteres"  autocomplete="new-password">
                                     <button type="button" class="eye-btn" onclick="togglePwd('password',this)">
                                         <svg id="eye-password" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -303,13 +305,14 @@
                                         </svg>
                                     </button>
                                 </div>
-                                @error('password')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                <span class="field-hint">Déjala vacía para generar una temporal. Al entrar por primera vez tendrá que cambiarla.</span>
+                                @error('password')<span class="field-error"><svg class="inline w-3.5 h-3.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z"/></svg> {{ $message }}</span>@enderror
                             </div>
                             <div class="field">
-                                <label class="field-label" for="password_confirmation">Confirmar Contraseña <span class="req">*</span></label>
+                                <label class="field-label" for="password_confirmation">Confirmar contraseña</label>
                                 <div class="input-wrap">
                                     <input id="password_confirmation" name="password_confirmation" type="password"
-                                        class="field-input" placeholder="Repite la contraseña" required autocomplete="new-password">
+                                        class="field-input" placeholder="Repite la contraseña" autocomplete="new-password">
                                     <button type="button" class="eye-btn" onclick="togglePwd('password_confirmation',this)">
                                         <svg id="eye-password_confirmation" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -383,7 +386,7 @@
             img.className = 'oficial-preview';
             img.src = URL.createObjectURL(file);
             actual.replaceWith(img);
-            document.getElementById('oficial-fname').textContent = '📎 ' + file.name;
+            document.getElementById('oficial-fname').textContent = file.name;
         }
     </script>
 </x-app-layout>

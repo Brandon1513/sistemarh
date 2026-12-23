@@ -18,6 +18,7 @@ use App\Http\Controllers\SolicitudVacacionController;
 use App\Models\CarruselImage;
 use App\Models\Noticia;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Auth\CambioPasswordController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -295,5 +296,16 @@ Route::middleware(['auth', 'role:administrador|recursos_humanos'])
         Route::get('/', 'index')->name('index');
         Route::get('/{exportacion}/descargar', 'descargar')->name('descargar');
     });
-    
+
+// Cambio de contraseña (obligatorio después de entrar con una temporal)
+Route::middleware('auth')->group(function () {
+    Route::get('/cambiar-contrasena', [CambioPasswordController::class, 'edit'])->name('password.cambiar');
+    Route::put('/cambiar-contrasena', [CambioPasswordController::class, 'update'])->name('password.cambiar.guardar');
+});
+
+// RH restablece la contraseña de un empleado (para quien no tiene correo de la empresa)
+Route::post('/empleados/{id}/restablecer-contrasena', [EmpleadoController::class, 'restablecerPassword'])
+    ->middleware(['auth', 'role:administrador|recursos_humanos'])
+    ->name('empleados.restablecer-password');
+
 require __DIR__ . '/auth.php';

@@ -8,17 +8,20 @@ use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
-        api: __DIR__.'/../routes/api.php', // API routes
-        commands: __DIR__.'/../routes/console.php',
+        web: __DIR__ . '/../routes/web.php',
+        api: __DIR__ . '/../routes/api.php',
+        commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Registramos el middleware de roles de Spatie
         $middleware->alias([
-            'role' => RoleMiddleware::class,
-            'stateful' => EnsureFrontendRequestsAreStateful::class, // ✅ Alias para solicitudes stateful
-            ]);
+            'role'                  => RoleMiddleware::class,                        // roles de Spatie
+            'stateful'              => EnsureFrontendRequestsAreStateful::class,
+            'debe.cambiar.password' => \App\Http\Middleware\DebeCambiarPassword::class,
+        ]);
+
+        // Quien tiene contraseña temporal no puede navegar hasta cambiarla
+        $middleware->web(append: [\App\Http\Middleware\DebeCambiarPassword::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -133,6 +133,7 @@
 
     <div class="py-10" style="background-image: url('{{ asset('images/background-pattern.png') }}'); min-height: calc(100vh - 64px);">
         <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
+            @include('empleados.partials.password-temporal')
 
             @if (session('success'))
                 <div class="alert alert-success">

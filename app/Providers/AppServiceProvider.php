@@ -43,15 +43,32 @@ class AppServiceProvider extends ServiceProvider
             [\SocialiteProviders\Azure\AzureExtendSocialite::class, 'handle'],
         );
 
-        // Los correos provisionales (@sin-correo.invalid) se quitan de cualquier envío;
-        // si no queda nadie a quien mandarlo, el correo no sale
+        // Solo se manda correo a los dominios de la empresa (MAIL_DOMINIOS_PERMITIDOS, por omisión dasavena.com).
+        // Los correos personales y los provisionales (@sin-correo.invalid) se quitan de cualquier envío;
+        // a esas personas se les avisa por push. Si no queda nadie a quien mandarlo, el correo no sale.
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Mail\Events\MessageSending::class, function ($event) {
-            $sufijo = '@' . \App\Models\User::DOMINIO_SIN_CORREO;
+            $permitidos = array_values(array_filter(array_map(
+                fn ($d) => strtolower(trim($d)),
+                explode(',', (string) config('mail.dominios_permitidos'))
+            )));
+            $provisional = '@' . \App\Models\User::DOMINIO_SIN_CORREO;
+
+            $sePuede = function (string $correo) use ($permitidos, $provisional): bool {
+                $correo = strtolower($correo);
+
+                if (str_ends_with($correo, $provisional)) {
+                    return false;
+                }
+
+                // Sin lista (por ejemplo en local), se permite cualquier dominio
+                return ! $permitidos || in_array(substr((string) strrchr($correo, '@'), 1), $permitidos, true);
+            };
+
             $m = $event->message;
             $quedan = 0;
 
             foreach (['To' => $m->getTo(), 'Cc' => $m->getCc(), 'Bcc' => $m->getBcc()] as $campo => $direcciones) {
-                $reales = array_values(array_filter($direcciones, fn($a) => ! str_ends_with(strtolower($a->getAddress()), $sufijo)));
+                $reales = array_values(array_filter($direcciones, fn ($a) => $sePuede($a->getAddress())));
                 $quedan += count($reales);
 
                 if (count($reales) !== count($direcciones)) {

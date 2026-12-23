@@ -121,6 +121,7 @@ Route::middleware('auth:sanctum')->get('/asset-types', function () {
 
 Route::middleware('auth:sanctum')->get('/me', function (Request $r) {
     return $r->user();
+    
 });
 
 Route::get('/users', function (Request $r) {
@@ -149,9 +150,10 @@ Route::prefix('v1')->group(function () {
     Route::post('/login', [AuthV1Controller::class, 'login'])->middleware('throttle:5,1');
     Route::post('/auth/microsoft', [AuthV1Controller::class, 'microsoft'])->middleware('throttle:10,1');
 
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'debe.cambiar.password'])->group(function () {
         Route::post('/logout', [AuthV1Controller::class, 'logout']);
         Route::get('/me', [AuthV1Controller::class, 'me']);
+        Route::post('/password', [AuthV1Controller::class, 'cambiarPassword']);
         Route::post('/dispositivos', [DispositivoController::class, 'store']);
 
         // Vacaciones

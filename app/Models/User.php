@@ -30,6 +30,7 @@ class User extends Authenticatable
         'turno',
         'foto_oficial',
         'incluir_celebraciones',
+        'debe_cambiar_password',
 
     ];
 
@@ -54,6 +55,7 @@ class User extends Authenticatable
         'fecha_nacimiento'      => 'date',
         'fecha_ingreso'         => 'date',
         'incluir_celebraciones' => 'boolean',
+        'debe_cambiar_password' => 'boolean',
     ];
 
     // Conversión de fechas a objetos Carbon
