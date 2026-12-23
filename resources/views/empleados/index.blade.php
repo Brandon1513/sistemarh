@@ -159,7 +159,7 @@
                                 <svg style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#BBA4C0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z"/>
                                 </svg>
-                                <input type="text" name="search" placeholder="Nombre o correo..." value="{{ request('search') }}" class="filter-input" style="padding-left:34px;">
+                                <input type="text" name="search" placeholder="Nombre, correo o número..." value="{{ request('search') }}" class="filter-input" style="padding-left:34px;">
                             </div>
                         </div>
                         <div class="filter-group">
@@ -218,10 +218,16 @@
                         Mostrando <strong style="color:var(--text);">{{ $users->firstItem() }}–{{ $users->lastItem() }}</strong>
                         de <strong style="color:var(--text);">{{ $users->total() }}</strong> resultados
                     </p>
-                    <a href="{{ route('empleados.create') }}" class="btn btn-primary btn-sm">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        Agregar Usuario
-                    </a>
+                    <div style="display:flex; gap:8px;">
+                        <a href="{{ route('importaciones.index') }}" class="btn btn-outline btn-sm">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            Importar desde Excel
+                        </a>
+                        <a href="{{ route('empleados.create') }}" class="btn btn-primary btn-sm">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            Agregar empleado
+                        </a>
+                    </div>
                 </div>
 
                 {{-- Tabla --}}
@@ -240,7 +246,11 @@
                         </thead>
                         <tbody>
                             @forelse($users as $user)
-                                @php $isMe = auth()->id() === $user->id; @endphp
+                                @php
+                                    $isMe = auth()->id() === $user->id;
+                                    // Nómina no puede tocar cuentas de administrador
+                                    $bloqueado = $user->roles->contains('name', 'administrador') && ! auth()->user()->hasRole('administrador');
+                                @endphp
                                 <tr>
                                     <td>
                                         <div style="display:flex; align-items:center; gap:10px;">
@@ -254,7 +264,7 @@
                                                     {{ $user->name }}
                                                     @if($isMe)<span class="you-tag">Tú</span>@endif
                                                 </p>
-                                                <p style="font-size:12px; color:var(--muted);">{{ $user->puesto_empleado }}</p>
+                                                <p style="font-size:12px; color:var(--muted);">@if($user->clave_empleado)<span style="font-weight:600;">{{ $user->clave_empleado }}</span> · @endif{{ $user->puesto_empleado }}</p>
                                             </div>
                                         </div>
                                     </td>
@@ -274,12 +284,14 @@
                                     </td>
                                     <td style="text-align:right;">
                                         <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px;">
+                                            @unless($bloqueado)
                                             <a href="{{ route('empleados.edit', $user->id) }}" class="btn btn-gold btn-sm">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                                 Editar
                                             </a>
-                                            @if($isMe)
-                                                <button class="btn btn-brown btn-sm btn-disabled" title="No puedes inactivar tu propia cuenta">
+                                            @endunless
+                                            @if($isMe || $bloqueado)
+                                                <button class="btn btn-brown btn-sm btn-disabled" title="{{ $isMe ? 'No puedes inactivar tu propia cuenta' : 'Solo un administrador puede modificar esta cuenta' }}">
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m0-6a2 2 0 100 4 2 2 0 000-4z"/></svg>
                                                     Protegido
                                                 </button>

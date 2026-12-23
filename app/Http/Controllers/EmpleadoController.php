@@ -21,13 +21,35 @@ use Spatie\Permission\Models\Role;
 
 class EmpleadoController extends Controller
 {
+    /** Roles que nómina (y RH) pueden dar. Un administrador puede dar cualquiera. */
+    private const ROLES_NOMINA = ['empleado', 'jefe'];
+
+    private function esAdmin(): bool
+    {
+        return auth()->user()->hasRole('administrador');
+    }
+
+    /** Nombres de los roles que quien está en sesión puede asignar. */
+    private function rolesAsignables(): array
+    {
+        return $this->esAdmin() ? Role::pluck('name')->all() : self::ROLES_NOMINA;
+    }
+
+    /** Solo un administrador puede tocar la cuenta de otro administrador. */
+    private function protegerAdministrador(User $user): void
+    {
+        if ($user->hasRole('administrador') && ! $this->esAdmin()) {
+            abort(403, 'Solo un administrador puede modificar esta cuenta.');
+        }
+    }
+
     private function getCommonData()
     {
         $supervisors = User::whereHas('roles', function ($query) {
             $query->where('name', 'jefe');
         })->orderBy('name')->get();
 
-        $roles = Role::all();
+        $roles = Role::whereIn('name', $this->rolesAsignables())->get();
         $departamentos = Department::orderBy('name')->get();
         $sedes = Sede::orderBy('nombre')->get();
 
@@ -119,7 +141,7 @@ class EmpleadoController extends Controller
 
         $users = $query->orderBy('name')->paginate(10)->withQueryString();
 
-        $data = array_merge(['users' => $users], $this->getCommonData());
+        $data = array_merge($this->getCommonData(), ['users' => $users, 'roles' => Role::all()]);
 
         return view('empleados.index', $data);
     }
@@ -133,6 +155,7 @@ class EmpleadoController extends Controller
         }
 
         $user = User::withoutGlobalScope('activo')->findOrFail($id);
+        $this->protegerAdministrador($user);
 
         // Al reactivar, su número de empleado no puede chocar con el de alguien activo
         if (! $user->activo && $user->clave_empleado) {
@@ -177,7 +200,7 @@ class EmpleadoController extends Controller
             'sede_id'         => 'required|exists:sedes,id',
             'foto_perfil'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'roles'           => 'nullable|array',
-            'roles.*'         => 'exists:roles,name',
+            'roles.*'         => Rule::in($this->rolesAsignables()),
         ] + $this->reglasCelebraciones(), [
             'clave_empleado.required_without' => 'Captura el número de empleado o el correo: con alguno de los dos va a iniciar sesión.',
         ]);
@@ -212,6 +235,22 @@ class EmpleadoController extends Controller
 
         $roles = Role::whereIn('name', $request->input('roles', ['empleado']))->get();
         $user->syncRoles($roles);
+        // Si se registró sin foto oficial, se avisa a Comunicación (como en la importación)
+        if (! $user->foto_oficial && $user->incluir_celebraciones) {
+            try {
+                $correos = User::permission('fotos_empleados')->pluck('email')->filter()->unique()->values()->all();
+
+                if ($correos) {
+                    Mail::to($correos)->queue(new \App\Mail\EmpleadosEsperanFoto(
+                        [['nombre' => $user->name, 'clave' => (string) $user->clave_empleado]],
+                        auth()->user()->name,
+                        User::where('incluir_celebraciones', true)->whereNull('foto_oficial')->count(),
+                    ));
+                }
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
 
         // Solo se avisa por correo si tiene uno real (los personales los filtra el AppServiceProvider)
         if (! str_ends_with($correo, '@' . User::DOMINIO_SIN_CORREO)) {
@@ -227,6 +266,7 @@ class EmpleadoController extends Controller
     {
         // Sin el filtro de activos: también se puede editar a un empleado inactivo
         $user = User::withoutGlobalScope('activo')->findOrFail($id);
+        $this->protegerAdministrador($user);
         $data = array_merge(['user' => $user], $this->getCommonData());
 
         return view('empleados.edit', $data);
@@ -235,6 +275,7 @@ class EmpleadoController extends Controller
     public function update(Request $request, $id)
     {
         $user = User::withoutGlobalScope('activo')->findOrFail($id);
+        $this->protegerAdministrador($user);
 
         $request->validate([
             'name'            => 'required|string|max:255',
@@ -248,7 +289,7 @@ class EmpleadoController extends Controller
             'departamento_id' => 'required|exists:departments,id',
             'sede_id'         => 'required|exists:sedes,id',
             'roles'           => 'nullable|array',
-            'roles.*'         => 'exists:roles,name',
+            'roles.*'         => Rule::in($this->rolesAsignables()),
             'foto_perfil'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ] + $this->reglasCelebraciones());
 
@@ -287,11 +328,14 @@ class EmpleadoController extends Controller
             ]));
         }
 
-        if ($request->has('roles')) {
-            $user->syncRoles($request->input('roles'));
-        } else {
-            $user->syncRoles([]);
-        }
+        // Solo cambian los roles que quien edita puede dar; los demás (p. ej. administrador) se conservan
+        $asignables = $this->rolesAsignables();
+        $user->syncRoles(
+            $user->roles->pluck('name')
+                ->reject(fn($rol) => in_array($rol, $asignables, true))
+                ->merge($request->input('roles', []))
+                ->unique()->values()->all()
+        );
 
         return redirect()->route('empleados.index')->with('success', 'Usuario actualizado correctamente.');
     }
@@ -303,6 +347,7 @@ class EmpleadoController extends Controller
     public function restablecerPassword($id)
     {
         $user = User::withoutGlobalScope('activo')->findOrFail($id);
+        $this->protegerAdministrador($user);
 
         if (! $user->activo) {
             return back()->with('warning', 'El empleado está dado de baja: actívalo antes de darle una contraseña.');
@@ -318,6 +363,7 @@ class EmpleadoController extends Controller
     public function destroy($id)
     {
         $user = User::findOrFail($id);
+        $this->protegerAdministrador($user);
         $user->activo = false;
         $user->save();
 
