@@ -18,6 +18,12 @@
         'ajustes'        => 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065zM15 12a3 3 0 11-6 0 3 3 0 016 0z',
         'salir'          => 'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1',
     ];
+    // Fotos oficiales: quién puede subirlas y cuántas faltan
+    $puedeFotos = Auth::check() && (Auth::user()->hasRole('administrador') || Auth::user()->can('fotos_empleados'));
+    $sinFotoOficial = $puedeFotos
+        ? \App\Models\User::where('incluir_celebraciones', true)->whereNull('foto_oficial')->count()
+        : 0;
+
     $icono = fn (string $nombre, string $clase = 'w-4 h-4') =>
         '<svg class="' . $clase . '" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">'
         . '<path stroke-linecap="round" stroke-linejoin="round" d="' . ($trazos[$nombre] ?? '') . '"/></svg>';
@@ -288,9 +294,9 @@
             @endif
 
             {{-- Administración --}}
-            @if(Auth::user()->hasAnyRole(['administrador','recursos_humanos']))
+            @if(Auth::user()->hasAnyRole(['administrador','recursos_humanos','nomina']) || $puedeFotos)
                 <div class="nav-dropdown">
-                    <button class="nav-dropdown-trigger {{ request()->routeIs('empleados.*', 'periodos.*', 'dias_inhabiles.*', 'grupos.*') ? 'open' : '' }}"
+                    <button class="nav-dropdown-trigger {{ request()->routeIs('empleados.*', 'importaciones.*', 'fotos.*', 'periodos.*', 'dias_inhabiles.*', 'grupos.*') ? 'open' : '' }}"
                         @click="activeDropdown = activeDropdown === 'admin' ? null : 'admin'"
                         :class="{ 'open': activeDropdown === 'admin' }">
                         <div class="nav-section-icon icon-admin">
@@ -301,25 +307,40 @@
                     </button>
                     <div class="nav-dropdown-panel" :class="{ 'show': activeDropdown === 'admin' }">
                         <div class="panel-header">Gestión</div>
-                        @if(Auth::user()->hasRole('administrador'))
+                        @if(Auth::user()->hasAnyRole(['administrador','nomina']))
                             <a href="{{ route('empleados.index') }}" class="panel-item {{ request()->routeIs('empleados.*') ? 'active' : '' }}">
                                 <div class="panel-item-icon" style="background:#f3eef5; color:#6A2C75;">{!! $icono('usuarios') !!}</div>
-                                Gestionar Usuarios
+                                Empleados
                             </a>
-                            <div class="panel-divider"></div>
+                            <a href="{{ route('importaciones.index') }}" class="panel-item {{ request()->routeIs('importaciones.*') ? 'active' : '' }}">
+                                <div class="panel-item-icon" style="background:#e8f5ee; color:#1b6b38;">{!! $icono('agregar') !!}</div>
+                                Alta de empleados (Excel)
+                            </a>
                         @endif
-                        <a href="{{ route('periodos.index') }}" class="panel-item {{ request()->routeIs('periodos.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#faf3e0; color:#8a6a1f;">{!! $icono('calendario') !!}</div>
-                            Gestionar Períodos
-                        </a>
-                        <a href="{{ route('dias_inhabiles.index') }}" class="panel-item {{ request()->routeIs('dias_inhabiles.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#fce8ee; color:#AA4969;">{!! $icono('inhabiles') !!}</div>
-                            Días Inhábiles
-                        </a>
-                        <a href="{{ route('grupos.index') }}" class="panel-item {{ request()->routeIs('grupos.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#e0eaff; color:#2b4c9b;">{!! $icono('grupos') !!}</div>
-                            Grupos
-                        </a>
+                        @if($puedeFotos)
+                            <a href="{{ route('fotos.index') }}" class="panel-item {{ request()->routeIs('fotos.*') ? 'active' : '' }}">
+                                <div class="panel-item-icon" style="background:#faf3e0; color:#8a6a1f;">{!! $icono('imagen') !!}</div>
+                                Fotos oficiales
+                                @if($sinFotoOficial)
+                                    <span style="margin-left:auto; background:#D6A644; color:#473524; font-size:11px; font-weight:800; padding:1px 7px; border-radius:20px;">{{ $sinFotoOficial }}</span>
+                                @endif
+                            </a>
+                        @endif
+                        @if(Auth::user()->hasAnyRole(['administrador','recursos_humanos']))
+                            @if(Auth::user()->hasAnyRole(['administrador','nomina']) || $puedeFotos)<div class="panel-divider"></div>@endif
+                            <a href="{{ route('periodos.index') }}" class="panel-item {{ request()->routeIs('periodos.*') ? 'active' : '' }}">
+                                <div class="panel-item-icon" style="background:#faf3e0; color:#8a6a1f;">{!! $icono('calendario') !!}</div>
+                                Gestionar Períodos
+                            </a>
+                            <a href="{{ route('dias_inhabiles.index') }}" class="panel-item {{ request()->routeIs('dias_inhabiles.*') ? 'active' : '' }}">
+                                <div class="panel-item-icon" style="background:#fce8ee; color:#AA4969;">{!! $icono('inhabiles') !!}</div>
+                                Días Inhábiles
+                            </a>
+                            <a href="{{ route('grupos.index') }}" class="panel-item {{ request()->routeIs('grupos.*') ? 'active' : '' }}">
+                                <div class="panel-item-icon" style="background:#e0eaff; color:#2b4c9b;">{!! $icono('grupos') !!}</div>
+                                Grupos
+                            </a>
+                        @endif
                     </div>
                 </div>
             @endif
@@ -522,24 +543,37 @@
             </div>
 
             {{-- Administración --}}
-            @if(Auth::user()->hasAnyRole(['administrador','recursos_humanos']))
+            @if(Auth::user()->hasAnyRole(['administrador','recursos_humanos','nomina']) || $puedeFotos)
                 <div class="mob-divider"></div>
                 <div class="mob-section">
                     <p class="mob-section-label">Administración</p>
-                    @if(Auth::user()->hasRole('administrador'))
+                    @if(Auth::user()->hasAnyRole(['administrador','nomina']))
                         <a href="{{ route('empleados.index') }}" class="mob-link {{ request()->routeIs('empleados.*') ? 'active' : '' }}">
-                            <span class="mob-icon">{!! $icono('usuarios') !!}</span> Gestionar Usuarios
+                            <span class="mob-icon">{!! $icono('usuarios') !!}</span> Empleados
+                        </a>
+                        <a href="{{ route('importaciones.index') }}" class="mob-link {{ request()->routeIs('importaciones.*') ? 'active' : '' }}">
+                            <span class="mob-icon">{!! $icono('agregar') !!}</span> Alta de empleados (Excel)
                         </a>
                     @endif
-                    <a href="{{ route('periodos.index') }}" class="mob-link {{ request()->routeIs('periodos.*') ? 'active' : '' }}">
-                        <span class="mob-icon">{!! $icono('calendario') !!}</span> Gestionar Períodos
-                    </a>
-                    <a href="{{ route('dias_inhabiles.index') }}" class="mob-link {{ request()->routeIs('dias_inhabiles.*') ? 'active' : '' }}">
-                        <span class="mob-icon">{!! $icono('inhabiles') !!}</span> Días Inhábiles
-                    </a>
-                    <a href="{{ route('grupos.index') }}" class="mob-link {{ request()->routeIs('grupos.*') ? 'active' : '' }}">
-                        <span class="mob-icon">{!! $icono('grupos') !!}</span> Grupos
-                    </a>
+                    @if($puedeFotos)
+                        <a href="{{ route('fotos.index') }}" class="mob-link {{ request()->routeIs('fotos.*') ? 'active' : '' }}">
+                            <span class="mob-icon">{!! $icono('imagen') !!}</span> Fotos oficiales
+                            @if($sinFotoOficial)
+                                <span style="background:#D6A644; color:#473524; font-size:11px; font-weight:800; padding:1px 7px; border-radius:20px;">{{ $sinFotoOficial }}</span>
+                            @endif
+                        </a>
+                    @endif
+                    @if(Auth::user()->hasAnyRole(['administrador','recursos_humanos']))
+                        <a href="{{ route('periodos.index') }}" class="mob-link {{ request()->routeIs('periodos.*') ? 'active' : '' }}">
+                            <span class="mob-icon">{!! $icono('calendario') !!}</span> Gestionar Períodos
+                        </a>
+                        <a href="{{ route('dias_inhabiles.index') }}" class="mob-link {{ request()->routeIs('dias_inhabiles.*') ? 'active' : '' }}">
+                            <span class="mob-icon">{!! $icono('inhabiles') !!}</span> Días Inhábiles
+                        </a>
+                        <a href="{{ route('grupos.index') }}" class="mob-link {{ request()->routeIs('grupos.*') ? 'active' : '' }}">
+                            <span class="mob-icon">{!! $icono('grupos') !!}</span> Grupos
+                        </a>
+                    @endif
                 </div>
             @endif
 

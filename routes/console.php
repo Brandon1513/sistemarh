@@ -29,3 +29,6 @@ Schedule::command('celebraciones:lista-mes')->monthlyOn(1, '07:05')->withoutOver
 
 // Exportaciones: borra las vencidas (7 días) y marca las atoradas
 Schedule::command('exportaciones:limpiar')->dailyAt('03:10');
+
+Schedule::command('empleados:limpiar-credenciales')->hourly();
+

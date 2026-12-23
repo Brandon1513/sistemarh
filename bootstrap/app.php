@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role'                  => RoleMiddleware::class,                        // roles de Spatie
             'stateful'              => EnsureFrontendRequestsAreStateful::class,
             'debe.cambiar.password' => \App\Http\Middleware\DebeCambiarPassword::class,
+            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
         ]);
 
         // Quien tiene contraseña temporal no puede navegar hasta cambiarla
