@@ -92,5 +92,7 @@ return [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
+    // Solo se manda correo a estos dominios (separados por coma). Vacío = cualquiera (para local)
+    'dominios_permitidos' => env('MAIL_DOMINIOS_PERMITIDOS', 'dasavena.com'),
 
 ];

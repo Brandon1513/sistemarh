@@ -6,11 +6,15 @@ use App\Mail\NewUserCreated;
 use App\Models\Department;
 use App\Models\Sede;
 use App\Models\User;
+use App\Rules\ClaveEmpleadoUnica;
+use App\Services\AccesoUsuarios;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Spatie\Permission\Models\Role;
@@ -68,17 +72,28 @@ class EmpleadoController extends Controller
         $user->save();
     }
 
+    /** Datos para mostrar una sola vez la contraseña temporal a quien dio de alta o restableció. */
+    private function avisoTemporal(User $user, string $temporal): array
+    {
+        return [
+            'nombre'   => $user->name,
+            'usuario'  => $user->clave_empleado ?: $user->email,
+            'password' => $temporal,
+        ];
+    }
+
     public function index(Request $request)
     {
         // Se cargan las relaciones de una vez, en lugar de una consulta por cada fila de la tabla
         $query = User::withoutGlobalScope('activo')->with(['departamento', 'sede', 'roles']);
 
-        // Filtro búsqueda por nombre o email
+        // Filtro búsqueda por nombre, correo o número de empleado
         if ($request->filled('search')) {
             $search = $request->input('search');
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('clave_empleado', 'like', "%{$search}%");
             });
         }
 
@@ -118,6 +133,18 @@ class EmpleadoController extends Controller
         }
 
         $user = User::withoutGlobalScope('activo')->findOrFail($id);
+
+        // Al reactivar, su número de empleado no puede chocar con el de alguien activo
+        if (! $user->activo && $user->clave_empleado) {
+            $clave = AccesoUsuarios::normalizarClave($user->clave_empleado);
+            $otro = $clave !== '' ? AccesoUsuarios::whereClave(User::query(), $clave)->first(['name']) : null;
+
+            if ($otro) {
+                return redirect()->route('empleados.index')
+                    ->with('warning', "No se puede reactivar: el número de empleado {$user->clave_empleado} ya lo tiene {$otro->name}. Cámbialo primero en Editar.");
+            }
+        }
+
         $user->activo = ! $user->activo;
         $user->save();
 
@@ -131,14 +158,19 @@ class EmpleadoController extends Controller
         return view('empleados.create', $this->getCommonData());
     }
 
+    /**
+     * Alta de un empleado. El correo es opcional (sin él entra con su número de empleado)
+     * y la contraseña también: si no se escribe, se genera una temporal. En cualquier caso,
+     * en su primer inicio de sesión tendrá que cambiarla.
+     */
     public function store(Request $request)
     {
         $request->validate([
             'name'            => 'required|string|max:255',
-            'email'           => 'required|string|email|max:255|unique:users',
-            'password'        => 'required|string|min:8|confirmed',
+            'email'           => 'nullable|string|email|max:255|unique:users',
+            'password'        => 'nullable|string|min:8|confirmed',
             'supervisor_id'   => 'required|exists:users,id',
-            'clave_empleado'  => 'nullable|string|max:255',
+            'clave_empleado'  => ['required_without:email', 'nullable', 'string', 'max:20', new ClaveEmpleadoUnica],
             'fecha_ingreso'   => 'nullable|date',
             'puesto_empleado' => 'nullable|string|max:255',
             'departamento_id' => 'required|exists:departments,id',
@@ -146,19 +178,30 @@ class EmpleadoController extends Controller
             'foto_perfil'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'roles'           => 'nullable|array',
             'roles.*'         => 'exists:roles,name',
-        ] + $this->reglasCelebraciones());
+        ] + $this->reglasCelebraciones(), [
+            'clave_empleado.required_without' => 'Captura el número de empleado o el correo: con alguno de los dos va a iniciar sesión.',
+        ]);
+
+        $correo = $request->filled('email')
+            ? strtolower(trim($request->email))
+            : Str::lower(Str::random(12)) . '@' . User::DOMINIO_SIN_CORREO;
+
+        $password = $request->filled('password') ? $request->password : AccesoUsuarios::contrasenaTemporal();
 
         $user = User::create([
             'name'            => $request->name,
-            'email'           => $request->email,
-            'password'        => Hash::make($request->password),
-            'clave_empleado'  => $request->clave_empleado,
+            'email'           => $correo,
+            'password'        => Hash::make($password),
+            'clave_empleado'  => $request->clave_empleado ? trim($request->clave_empleado) : null,
             'fecha_ingreso'   => $request->fecha_ingreso,
             'puesto_empleado' => $request->puesto_empleado,
             'supervisor_id'   => $request->supervisor_id,
             'departamento_id' => $request->departamento_id,
             'sede_id'         => $request->sede_id,
         ]);
+
+        // Quien escribió la contraseña no es el empleado: debe cambiarla al entrar
+        $user->forceFill(['debe_cambiar_password' => true])->save();
 
         if ($request->hasFile('foto_perfil')) {
             $user->foto_perfil = $request->file('foto_perfil')->store('fotos_perfil', 'public');
@@ -170,9 +213,14 @@ class EmpleadoController extends Controller
         $roles = Role::whereIn('name', $request->input('roles', ['empleado']))->get();
         $user->syncRoles($roles);
 
-        Mail::to($user->email)->queue(new NewUserCreated($user, $request->password, $roles));
+        // Solo se avisa por correo si tiene uno real (los personales los filtra el AppServiceProvider)
+        if (! str_ends_with($correo, '@' . User::DOMINIO_SIN_CORREO)) {
+            Mail::to($correo)->queue(new NewUserCreated($user, $password, $roles));
+        }
 
-        return redirect()->route('empleados.index')->with('success', 'Empleado registrado exitosamente.');
+        return redirect()->route('empleados.index')
+            ->with('success', 'Empleado registrado exitosamente.')
+            ->with('password_temporal', $this->avisoTemporal($user, $password));
     }
 
     public function edit($id): View
@@ -186,12 +234,15 @@ class EmpleadoController extends Controller
 
     public function update(Request $request, $id)
     {
+        $user = User::withoutGlobalScope('activo')->findOrFail($id);
+
         $request->validate([
             'name'            => 'required|string|max:255',
             'email'           => 'required|string|email|max:255|unique:users,email,' . $id,
             'supervisor_id'   => 'required|exists:users,id',
             'password'        => 'nullable|string|min:8|confirmed',
-            'clave_empleado'  => 'nullable|string|max:255',
+            // Solo se revisa contra los activos si este empleado también está activo
+            'clave_empleado'  => ['nullable', 'string', 'max:20', ...($user->activo ? [new ClaveEmpleadoUnica((int) $id)] : [])],
             'fecha_ingreso'   => 'nullable|date',
             'puesto_empleado' => 'nullable|string|max:255',
             'departamento_id' => 'required|exists:departments,id',
@@ -201,18 +252,19 @@ class EmpleadoController extends Controller
             'foto_perfil'     => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ] + $this->reglasCelebraciones());
 
-        $user = User::withoutGlobalScope('activo')->findOrFail($id);
         $user->name            = $request->name;
-        $user->email           = $request->email;
+        $user->email           = strtolower(trim($request->email));
         $user->supervisor_id   = $request->supervisor_id;
-        $user->clave_empleado  = $request->clave_empleado;
+        $user->clave_empleado  = $request->clave_empleado ? trim($request->clave_empleado) : null;
         $user->fecha_ingreso   = $request->fecha_ingreso;
         $user->puesto_empleado = $request->puesto_empleado;
         $user->departamento_id = $request->departamento_id;
         $user->sede_id         = $request->sede_id;
 
+        // Una contraseña que escribe alguien más cuenta como temporal
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
+            $user->debe_cambiar_password = true;
         }
 
         $user->save();
@@ -242,6 +294,25 @@ class EmpleadoController extends Controller
         }
 
         return redirect()->route('empleados.index')->with('success', 'Usuario actualizado correctamente.');
+    }
+
+    /**
+     * Genera una contraseña temporal para quien la olvidó (sobre todo quien no tiene correo de la empresa).
+     * Se muestra una sola vez; el empleado debe cambiarla al entrar y se cierran sus sesiones en la app.
+     */
+    public function restablecerPassword($id)
+    {
+        $user = User::withoutGlobalScope('activo')->findOrFail($id);
+
+        if (! $user->activo) {
+            return back()->with('warning', 'El empleado está dado de baja: actívalo antes de darle una contraseña.');
+        }
+
+        $temporal = AccesoUsuarios::restablecer($user);
+
+        Log::info('Contraseña restablecida', ['empleado' => $user->id, 'por' => auth()->id()]);
+
+        return back()->with('password_temporal', $this->avisoTemporal($user, $temporal));
     }
 
     public function destroy($id)

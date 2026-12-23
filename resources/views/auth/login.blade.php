@@ -18,32 +18,29 @@
         Entrar con Microsoft
     </a>
 
-    <!-- Errores del inicio con Microsoft (no están ligados a ningún campo del formulario) -->
-    @if ($errors->has('email') && ! old('email'))
-        <x-input-error :messages="$errors->get('email')" class="mt-2" />
-    @endif
+    <!-- Errores del inicio con Microsoft (llegan como "email", que el formulario ya no usa) -->
+    <x-input-error :messages="$errors->get('email')" class="mt-2" />
 
     <div style="display:flex; align-items:center; gap:12px; margin:20px 0; color:#5c4a63; font-size:12px;">
         <span style="flex:1; height:1px; background:rgba(106,44,117,.25);"></span>
-        o con tu correo y contraseña
+        o con tu número de empleado o correo
         <span style="flex:1; height:1px; background:rgba(106,44,117,.25);"></span>
     </div>
 
     <form method="POST" action="{{ route('login') }}" novalidate>
         @csrf
 
-        <!-- Email Address -->
+        <!-- Correo o número de empleado -->
         <div>
-            <x-input-label for="email" :value="__('Correo')" />
-            <x-text-input id="email" class="block w-full mt-1" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            @if (old('email'))
-                <x-input-error :messages="$errors->get('email')" class="mt-2" />
-            @endif
+            <x-input-label for="usuario" value="Número de empleado o correo" />
+            <x-text-input id="usuario" class="block w-full mt-1" type="text" name="usuario" :value="old('usuario')"
+                          required autofocus autocomplete="username" autocapitalize="none" spellcheck="false" />
+            <x-input-error :messages="$errors->get('usuario')" class="mt-2" />
         </div>
 
         <!-- Password -->
         <div class="mt-4">
-            <x-input-label for="password" :value="__('Contraseña')" />
+            <x-input-label for="password" value="Contraseña" />
             <x-text-input id="password" class="block w-full mt-1"
                             type="password"
                             name="password"
@@ -55,24 +52,21 @@
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
                 <input id="remember_me" type="checkbox" class="text-indigo-600 border-gray-300 rounded shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="text-sm text-gray-600 ms-2">{{ __('Recordarme') }}</span>
+                <span class="text-sm text-gray-600 ms-2">Recordarme</span>
             </label>
         </div>
 
-        <!-- Forgot Password Link -->
-        <div class="flex justify-between my-5">
-            <a href="{{ route('password.request') }}"
-               class="flex items-center text-sm text-purple-600 hover:text-purple-800 hover:underline">
-                <svg class="w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6 6m6 0l-6-6m-4 6h12" />
-                </svg>
-                {{ __('Olvidaste tu contraseña?') }}
+        <!-- Forgot Password -->
+        <div class="my-5 text-sm">
+            <a href="{{ route('password.request') }}" class="text-purple-600 hover:text-purple-800 hover:underline">
+                ¿Olvidaste tu contraseña?
             </a>
+            <p class="mt-1 text-xs text-gray-500">Si no tienes correo de Dasavena, pide a Recursos Humanos que la restablezca.</p>
         </div>
 
         <!-- Login Button -->
         <x-primary-button class="justify-center w-full py-3 font-semibold text-white bg-yellow-600 rounded-md hover:bg-yellow-700 focus:bg-yellow-800 active:bg-yellow-900">
-            {{ __('Iniciar Sesión') }}
+            Iniciar sesión
         </x-primary-button>
     </form>
 </x-guest-layout>

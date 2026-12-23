@@ -22,6 +22,7 @@ class UsuarioResource extends JsonResource
             // La app usa esto para mostrar u ocultar la bandeja de aprobaciones
             'es_jefe'         => $this->hasRole('jefe') || $this->subordinates()->exists(),
             'foto_url' => $this->foto_perfil ? asset('storage/' . $this->foto_perfil) : null,
+            'debe_cambiar_password' => (bool) $this->debe_cambiar_password,
         ];
     }
 }
