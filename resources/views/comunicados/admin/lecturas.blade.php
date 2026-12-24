@@ -10,7 +10,7 @@
             <a href="{{ route('comunicados.admin.index', ['estado' => 'publicado']) }}" style="color:#BBA4C0;">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">👁 ¿Quién lo leyó?</h2>
+            <h2 class="text-xl font-semibold leading-tight text-gray-800">¿Quién lo leyó?</h2>
         </div>
     </x-slot>
 
@@ -51,12 +51,12 @@
                 <div class="resumen">
                     <div>
                         <p class="titulo">{{ $comunicado->titulo }}</p>
-                        <p class="sub">{{ $comunicado->tipo_nombre }} · 👥 {{ $comunicado->etiqueta_destinos }} · publicado {{ $comunicado->publicado_en?->locale('es')->isoFormat('D [de] MMMM, H:mm') }}</p>
+                        <p class="sub">{{ $comunicado->tipo_nombre }} · Para: {{ $comunicado->etiqueta_destinos }} · publicado {{ $comunicado->publicado_en?->locale('es')->isoFormat('D [de] MMMM, H:mm') }}</p>
                         <div class="barra"><div style="width: {{ $porcentaje }}%"></div></div>
                         <div class="cifras">
                             <span><strong>{{ $leyeron->count() }}</strong> lo leyeron</span>
                             <span><strong>{{ $faltan->count() }}</strong> faltan</span>
-                            <span>📱 {{ $desdeApp }} desde la app · 💻 {{ $leyeron->count() - $desdeApp }} desde la web</span>
+                            <span>{{ $desdeApp }} desde la app · {{ $leyeron->count() - $desdeApp }} desde la web</span>
                         </div>
                     </div>
                     <div class="grande">{{ $porcentaje }}%<small>de {{ $total }} personas</small></div>
@@ -85,7 +85,7 @@
                             <div class="cuando">Pendiente</div>
                         </div>
                     @empty
-                        <div class="vacio">🎉 ¡Todos lo leyeron!</div>
+                        <div class="vacio">¡Todos lo leyeron!</div>
                     @endforelse
                 </div>
 
@@ -99,7 +99,7 @@
                                 <div class="detalle">{{ collect([$l->user->departamento?->name, $l->user->sede?->nombre])->filter()->implode(' · ') }}</div>
                             </div>
                             <div class="cuando">
-                                {{ $l->canal === 'app' ? '📱' : '💻' }} {{ $l->leido_en->locale('es')->isoFormat('D MMM, H:mm') }}
+                                {{ $l->canal === 'app' ? 'App' : 'Web' }} · {{ $l->leido_en->locale('es')->isoFormat('D MMM, H:mm') }}
                             </div>
                         </div>
                     @empty

@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="flex items-center gap-2 text-xl font-semibold leading-tight text-gray-800">
-                <span style="font-size:20px;">🫂</span> Grupos
+                Grupos
             </h2>
             <span class="px-3 py-1 text-sm font-medium rounded-full" style="background:#f3eef5; color:#6A2C75;">
                 {{ $grupos->count() }} {{ $grupos->count() === 1 ? 'grupo' : 'grupos' }}
@@ -53,7 +53,7 @@
                 <div class="alert alert-success">✓ {{ session('success') }}</div>
             @endif
             @if(session('warning'))
-                <div class="alert alert-warning">⚠ {{ session('warning') }}</div>
+                <div class="alert alert-warning">{{ session('warning') }}</div>
             @endif
 
             <div class="card">
@@ -65,7 +65,7 @@
                 @forelse($grupos as $grupo)
                     @php $enUso = $usos[$grupo->id] ?? 0; @endphp
                     <div class="fila {{ $grupo->activo ? '' : 'inactiva' }}">
-                        <div class="icono">🫂</div>
+                        <div class="icono" style="color:#6A2C75;"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:inline-block;"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div>
                         <div style="min-width:0;">
                             <div class="nombre">{{ $grupo->nombre }}</div>
                             @if($grupo->descripcion)<div class="desc">{{ $grupo->descripcion }}</div>@endif
@@ -101,7 +101,7 @@
                     </div>
                 @empty
                     <div class="vacio">
-                        <div style="font-size:40px; margin-bottom:8px;">🫂</div>
+                        
                         <p style="font-weight:700; color:var(--text);">Todavía no hay grupos</p>
                         <p style="font-size:13px;">Crea el primero, por ejemplo "Comité de seguridad" o "Jefes de planta".</p>
                     </div>

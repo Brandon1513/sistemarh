@@ -27,12 +27,12 @@ class PublicarCelebracionesDia extends Command
 
         foreach (User::cumpleanosEl($dia)->get() as $persona) {
             $hecho = $celebraciones->publicarCumpleanos($persona, $dia);
-            $this->line(($hecho ? '🎂 Publicado: ' : '— Ya estaba: ') . $persona->name);
+            $this->line(($hecho ? 'Publicado: ' : '— Ya estaba: ') . $persona->name);
         }
 
         foreach (User::aniversarioEl($dia)->get() as $persona) {
             $hecho = $celebraciones->publicarAniversario($persona, $dia);
-            $this->line(($hecho ? '🎉 Publicado: ' : '— Ya estaba: ') . "{$persona->name} ({$persona->aniosEnLaEmpresa($dia)} años)");
+            $this->line(($hecho ? 'Publicado: ' : '— Ya estaba: ') . "{$persona->name} ({$persona->aniosEnLaEmpresa($dia)} años)");
         }
 
         return self::SUCCESS;

@@ -220,7 +220,7 @@
     <script>
         function confirmDelete(nombre, estado) {
             const estadoTexto = estado === 'aprobado'
-                ? '⚠️ Esta solicitud YA FUE APROBADA. Los días serán devueltos al período del empleado.'
+                ? 'Esta solicitud YA FUE APROBADA. Los días serán devueltos al período del empleado.'
                 : estado === 'pendiente'
                     ? 'La solicitud está pendiente. Los días serán devueltos al período.'
                     : 'La solicitud será eliminada permanentemente.';

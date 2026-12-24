@@ -60,7 +60,7 @@
                             <div class="dropzone" id="dropzone">
                                 <input type="file" id="image" name="image" accept="image/*" required onchange="previewImg(event)">
                                 <div id="dz-content">
-                                    <div class="dropzone-icon">🖼️</div>
+                                    <div class="dropzone-icon"><svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" style="color:var(--brand,#6A2C75); margin:0 auto;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div>
                                     <p><strong>Haz clic para subir</strong> o arrastra aquí</p>
                                     <p style="margin-top:4px; font-size:12px;">PNG, JPG, WEBP · Recomendado 1920×600px</p>
                                 </div>
@@ -69,7 +69,7 @@
                                 <img id="preview-img" src="" alt="Preview">
                                 <p id="preview-name"></p>
                             </div>
-                            @error('image')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('image')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                     </div>
 
@@ -82,13 +82,13 @@
                         <div class="field">
                             <label class="field-label" for="titulo">Título <span class="opt">Opcional</span></label>
                             <input type="text" id="titulo" name="titulo" class="field-input" value="{{ old('titulo') }}" placeholder="Ej. Bienvenidos a nuestro equipo">
-                            @error('titulo')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('titulo')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
 
                         <div class="field" style="margin-bottom:0;">
                             <label class="field-label" for="descripcion">Descripción <span class="opt">Opcional</span></label>
                             <textarea id="descripcion" name="descripcion" class="field-textarea" placeholder="Descripción breve que aparecerá debajo del título">{{ old('descripcion') }}</textarea>
-                            @error('descripcion')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('descripcion')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                     </div>
 
@@ -111,7 +111,7 @@
             const file = e.target.files[0];
             if (!file) return;
             document.getElementById('preview-img').src  = URL.createObjectURL(file);
-            document.getElementById('preview-name').textContent = '📎 ' + file.name;
+            document.getElementById('preview-name').textContent = file.name;
             document.getElementById('preview-wrap').style.display = 'block';
             document.getElementById('dz-content').style.display  = 'none';
         }

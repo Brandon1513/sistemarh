@@ -21,7 +21,7 @@
                 @if($estado === 'aprobado')
                 <table width="100%" cellpadding="0" cellspacing="0" style="background:#e8f5ee; border:1.5px solid #b3dfc3; border-radius:10px; padding:16px;">
                     <tr>
-                        <td style="font-size:28px; padding-right:14px; vertical-align:middle;">✅</td>
+                        <td style="font-size:28px; padding-right:14px; vertical-align:middle;"><div style="width:30px; height:30px; border-radius:50%; background:#2d7a4f; color:#ffffff; font-family:Arial,Helvetica,sans-serif; font-size:16px; font-weight:800; line-height:30px; text-align:center;">&#10003;</div></td>
                         <td>
                             <p style="margin:0; font-size:16px; font-weight:800; color:#1b6b38;">Pase de Salida Aprobado</p>
                             <p style="margin:4px 0 0; font-size:13px; color:#2d7a4f;">Tu pase de salida ha sido aprobado por tu jefe directo.</p>
@@ -31,7 +31,7 @@
                 @else
                 <table width="100%" cellpadding="0" cellspacing="0" style="background:#fce8ee; border:1.5px solid #f0b3c3; border-radius:10px; padding:16px;">
                     <tr>
-                        <td style="font-size:28px; padding-right:14px; vertical-align:middle;">❌</td>
+                        <td style="font-size:28px; padding-right:14px; vertical-align:middle;"><div style="width:30px; height:30px; border-radius:50%; background:#AA4969; color:#ffffff; font-family:Arial,Helvetica,sans-serif; font-size:16px; font-weight:800; line-height:30px; text-align:center;">&#10005;</div></td>
                         <td>
                             <p style="margin:0; font-size:16px; font-weight:800; color:#7a2039;">Pase de Salida Rechazado</p>
                             <p style="margin:4px 0 0; font-size:13px; color:#AA4969;">Tu pase de salida no fue aprobado esta vez.</p>
@@ -44,7 +44,7 @@
             <tr><td style="background:#fff; padding:20px 36px;">
                 <table width="100%" cellpadding="0" cellspacing="0" style="background:#faf3e0; border:1.5px solid #EED39B; border-radius:10px; padding:12px 16px;">
                     <tr>
-                        <td style="font-size:18px; padding-right:10px; vertical-align:middle;">💡</td>
+                        <td style="font-size:18px; padding-right:10px; vertical-align:middle;"><div style="width:24px; height:24px; border-radius:50%; background:#D6A644; color:#ffffff; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:800; line-height:24px; text-align:center;">i</div></td>
                         <td><p style="margin:0; font-size:13px; color:#473524; line-height:1.5;">Si tienes dudas sobre esta decisión, por favor contacta directamente a tu jefe o al área de <strong>Recursos Humanos</strong>.</p></td>
                     </tr>
                 </table>

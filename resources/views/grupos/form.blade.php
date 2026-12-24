@@ -64,7 +64,7 @@
                         <label class="label" for="nombre">Nombre <span class="req">*</span></label>
                         <input id="nombre" name="nombre" class="input" maxlength="100" required
                                value="{{ old('nombre', $grupo->nombre) }}" placeholder="Ej. Comité de seguridad">
-                        @error('nombre')<span class="error">⚠ {{ $message }}</span>@enderror
+                        @error('nombre')<span class="error">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="field">
@@ -77,7 +77,7 @@
                         <input id="correo_grupo" name="correo_grupo" type="email" class="input" maxlength="255"
                             value="{{ old('correo_grupo', $grupo->correo_grupo) }}" placeholder="comite@dasavena.com">
                         <span class="hint">Si lo pones, los comunicados que vayan solo a este grupo se mandan en un solo correo a esa dirección.</span>
-                        @error('correo_grupo')<span class="error">⚠ {{ $message }}</span>@enderror
+                        @error('correo_grupo')<span class="error">{{ $message }}</span>@enderror
                     </div>
 
                     <div class="field">

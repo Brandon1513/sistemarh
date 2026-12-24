@@ -11,14 +11,11 @@ class NewUserCreated extends Mailable
     use Queueable, SerializesModels;
 
     public $user;
+
     public $password;
+
     public $roles;
 
-    /**
-     * Create a new message instance.
-     *
-     * @return void
-     */
     public function __construct($user, $password, $roles)
     {
         $this->user = $user;
@@ -26,19 +23,14 @@ class NewUserCreated extends Mailable
         $this->roles = $roles;
     }
 
-    /**
-     * Build the message.
-     *
-     * @return $this
-     */
     public function build()
     {
-        return $this->subject('Bienvenido a la plataforma')
-                    ->view('emails.new_user') // Cambia la vista si usas una vista diferente
-                    ->with([
-                        'user' => $this->user,
-                        'password' => $this->password,
-                        'roles' => $this->roles,
-                    ]);
+        return $this->subject('Bienvenido a la intranet de Dasavena · ' . $this->user->name)
+            ->view('emails.new_user')
+            ->with([
+                'user'     => $this->user,
+                'password' => $this->password,
+                'roles'    => $this->roles,
+            ]);
     }
 }

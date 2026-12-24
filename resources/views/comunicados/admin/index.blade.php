@@ -9,8 +9,7 @@
         'publicado'   => ['#e6f4ec', '#1b6b38'],
         'archivado'   => ['#f0ecf3', '#7a6682'],
     ];
-    $iconosTipo = ['noticia' => '📰', 'red_social' => '📱', 'aviso' => '📢', 'cumpleanos' => '🎂', 'aniversario' => '🏅'];
-    $viendoPorRevisar = request('estado') === 'por_revisar';
+        $viendoPorRevisar = request('estado') === 'por_revisar';
 
     // Los tipos que se pueden crear a mano (las celebraciones las genera el sistema)
     $creables = array_values(array_diff($tipos, ['cumpleanos', 'aniversario']));
@@ -20,7 +19,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="flex items-center gap-2 text-xl font-semibold leading-tight text-gray-800">
-                <span style="font-size:20px;">📣</span> Comunicados
+                Comunicados
             </h2>
             <span class="px-3 py-1 text-sm font-medium rounded-full" style="background:#f3eef5; color:#6A2C75;">
                 {{ $comunicados->total() }} en total
@@ -60,11 +59,14 @@
         .tab-revisar.active { color:#8a6a1f; border-bottom-color:var(--gold); }
         .separador-tabs { width:1px; background:var(--border); margin:10px 6px; }
 
-        .fila { display:grid; grid-template-columns:72px minmax(0,1fr) auto; gap:16px; align-items:center; padding:14px 24px; border-bottom:1px solid #f0e6f5; }
+        .fila { display:grid; grid-template-columns:96px minmax(0,1fr) auto; gap:16px; align-items:center; padding:14px 24px; border-bottom:1px solid #f0e6f5; }
         .fila:last-child { border-bottom:none; }
         .fila:hover { background:#faf4fc; }
-        .thumb { width:72px; height:56px; border-radius:10px; object-fit:cover; background:var(--brand-light); display:flex; align-items:center; justify-content:center; font-size:22px; }
-        .titulo { font-size:14.5px; font-weight:700; color:var(--text); line-height:1.3; }
+        .thumb { width:96px; height:72px; border-radius:10px; object-fit:cover; background:var(--brand-light); display:flex; align-items:center; justify-content:center; font-size:22px; }
+        .titulo { font-size:15px; font-weight:700; color:var(--text); line-height:1.3; text-decoration:none; display:inline-block; }
+        a.titulo:hover { color:var(--brand); text-decoration:underline; }
+        a.thumb-link { display:block; border-radius:10px; transition:transform .15s, box-shadow .15s; }
+        a.thumb-link:hover { transform:scale(1.04); box-shadow:0 4px 14px rgba(106,44,117,.2); }
         .meta { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-top:5px; font-size:12px; color:var(--muted); }
         .chip { display:inline-flex; align-items:center; gap:4px; padding:2px 9px; border-radius:20px; font-size:11.5px; font-weight:700; }
         .acciones { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
@@ -84,19 +86,19 @@
     </style>
 
     <div class="py-10" style="background-image:url('{{ asset('images/background-pattern.png') }}'); min-height:calc(100vh - 64px);">
-        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
 
             @if(session('success'))
                 <div class="alert alert-success">✓ {{ session('success') }}</div>
             @endif
             @if(session('warning'))
-                <div class="alert alert-warning">⚠ {{ session('warning') }}</div>
+                <div class="alert alert-warning">{{ session('warning') }}</div>
             @endif
 
             {{-- Recordatorio para el revisor, si tiene pendientes y no está viendo esa pestaña --}}
             @if($porRevisar > 0 && ! $viendoPorRevisar)
                 <div class="aviso-revision">
-                    <span>🔎 Tienes <strong>{{ $porRevisar }}</strong> {{ $porRevisar === 1 ? 'comunicado' : 'comunicados' }} esperando tu revisión.</span>
+                    <span>Tienes <strong>{{ $porRevisar }}</strong> {{ $porRevisar === 1 ? 'comunicado' : 'comunicados' }} esperando tu revisión.</span>
                     <a href="{{ route('comunicados.admin.index', ['estado' => 'por_revisar']) }}" class="btn btn-gold btn-sm">Revisar ahora</a>
                 </div>
             @endif
@@ -126,7 +128,7 @@
 
                     <div class="botones-nuevo">
                         @if(auth()->user()->hasAnyRole(['recursos_humanos', 'administrador']))
-                            <a href="{{ route('festejos.create') }}" class="btn btn-gold">🎉 Invitación al festejo</a>
+                            <a href="{{ route('festejos.create') }}" class="btn btn-gold">Invitación al festejo</a>
                         @endif
 
                         @if(count($creables) > 0)
@@ -153,7 +155,7 @@
                     @if($porRevisar > 0 || $viendoPorRevisar)
                         <a href="{{ route('comunicados.admin.index', ['estado' => 'por_revisar']) }}"
                            class="tab tab-revisar {{ $viendoPorRevisar ? 'active' : '' }}">
-                            🔎 Por revisar <span class="n">{{ $porRevisar }}</span>
+                            Por revisar <span class="n">{{ $porRevisar }}</span>
                         </a>
                         <span class="separador-tabs"></span>
                     @endif
@@ -174,61 +176,62 @@
                 @forelse($comunicados as $c)
                     @php [$fondo, $color] = $estilosEstado[$c->estado] ?? ['#f0ecf3', '#7a6682']; @endphp
                     <div class="fila">
-                        @if($c->imagen_url)
-                            <img src="{{ $c->imagen_url }}" class="thumb" alt="" loading="lazy">
-                        @else
-                            <div class="thumb">{{ $iconosTipo[$c->tipo] ?? '📣' }}</div>
-                        @endif
+                        @php $verUrl = route('noticias.public', ['ver' => $c->id]); @endphp
+                        <a href="{{ $verUrl }}" class="thumb-link" title="Ver el comunicado">
+                            @if($c->imagen_url)
+                                <img src="{{ $c->imagen_url }}" class="thumb" alt="" loading="lazy">
+                            @else
+                                <div class="thumb"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="color:var(--brand);"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg></div>
+                            @endif
+                        </a>
 
                         <div style="min-width:0;">
-                            <div class="titulo">
-                                @if($c->fijado)<span title="Fijado arriba">📌</span>@endif
-                                {{ $c->titulo }}
-                            </div>
+                            @if($c->fijado)<span class="chip" style="background:#faf3e0; color:#8a6a1f; padding:1px 7px; font-size:10.5px; margin-right:4px; vertical-align:middle;">Fijado</span>@endif
+                            <a href="{{ $verUrl }}" class="titulo" title="Ver el comunicado">{{ $c->titulo }}</a>
                             <div class="meta">
                                 <span class="chip" style="background:{{ $fondo }}; color:{{ $color }};">{{ $c->estado_nombre }}</span>
-                                <span>{{ $iconosTipo[$c->tipo] ?? '' }} {{ $c->tipo_nombre }}@if($c->categoria) · {{ Comunicado::CATEGORIAS_AVISO[$c->categoria] ?? $c->categoria }}@endif</span>
-                                @if($c->celebracion)<span title="La generó el sistema">⚙ Automática</span>@endif
-                                <span title="Destinatarios">👥 {{ $c->etiqueta_destinos }}</span>
+                                <span>{{ $c->tipo_nombre }}@if($c->categoria) · {{ Comunicado::CATEGORIAS_AVISO[$c->categoria] ?? $c->categoria }}@endif</span>
+                                @if($c->celebracion)<span title="La generó el sistema">Automática</span>@endif
+                                <span title="Destinatarios">Para: {{ $c->etiqueta_destinos }}</span>
 
                                 @if($viendoPorRevisar)
-                                    <span>✍ Lo escribió {{ $c->autor?->name ?? '—' }}</span>
+                                    <span>Lo escribió {{ $c->autor?->name ?? '—' }}</span>
                                 @else
-                                    <span>✍ {{ $c->firma ?: 'Sin firma' }}</span>
+                                    <span>Firma: {{ $c->firma ?: 'sin firma' }}</span>
                                 @endif
 
                                 @if($c->estado === 'en_revision' && ! $viendoPorRevisar)
-                                    <span>🔎 Con {{ $c->revisor?->name ?? 'RH' }}</span>
+                                    <span>En revisión con {{ $c->revisor?->name ?? 'RH' }}</span>
                                 @endif
                                 @if($c->estado === 'devuelto')
                                     <span style="color:var(--rose); font-weight:600;">↩ Con comentarios de {{ $c->revisor?->name ?? 'RH' }}</span>
                                 @endif
 
                                 @if($c->estado === 'programado' && $c->publicar_en)
-                                    <span style="color:#2b4c9b; font-weight:600;">⏰ Se publica el {{ $c->publicar_en->locale('es')->isoFormat('D MMM, H:mm') }}</span>
+                                    <span style="color:#2b4c9b; font-weight:600;">Se publica el {{ $c->publicar_en->locale('es')->isoFormat('D MMM, H:mm') }}</span>
                                 @elseif($c->publicado_en)
-                                    <span>📅 {{ $c->publicado_en->locale('es')->isoFormat('D MMM YYYY, H:mm') }}</span>
+                                    <span>Publicado {{ $c->publicado_en->locale('es')->isoFormat('D MMM YYYY, H:mm') }}</span>
                                 @else
                                     <span>Editado {{ $c->updated_at->locale('es')->diffForHumans() }}</span>
                                 @endif
 
-                                @if($c->imagenes_count)<span>🖼 {{ $c->imagenes_count }}</span>@endif
+                                @if($c->imagenes_count)<span>{{ $c->imagenes_count }} {{ $c->imagenes_count === 1 ? 'foto' : 'fotos' }} en galería</span>@endif
 
                                 @if($c->estado === 'publicado')
                                     @php $alcanceFila = $c->destinatarios()->count(); @endphp
                                     <a href="{{ route('comunicados.admin.lecturas', $c) }}" title="Ver quién lo leyó"
                                        style="color:var(--brand); font-weight:700; text-decoration:none;">
-                                        👁 {{ $c->lecturas_count }} de {{ $alcanceFila }}
+                                        Leído por {{ $c->lecturas_count }} de {{ $alcanceFila }}
                                     </a>
                                 @endif
-                                @unless($c->enviar_push)<span title="Sin notificación push">🔕</span>@endunless
+                                @unless($c->enviar_push)<span title="Sin notificación push">Sin push</span>@endunless
                             </div>
                         </div>
 
                         <div class="acciones">
                             {{-- El revisor: revisar --}}
                             @can('review', $c)
-                                <a href="{{ route('comunicados.admin.revisar', $c) }}" class="btn btn-gold btn-sm">🔎 Revisar</a>
+                                <a href="{{ route('comunicados.admin.revisar', $c) }}" class="btn btn-gold btn-sm">Revisar</a>
                             @endcan
 
                             {{-- El autor, mientras está en revisión: retirarlo --}}
@@ -280,12 +283,10 @@
                 @empty
                     <div class="vacio">
                         @if($viendoPorRevisar)
-                            <div style="font-size:40px; margin-bottom:8px;">✅</div>
-                            <p style="font-weight:700; color:var(--text);">No tienes nada por revisar</p>
+                                                        <p style="font-weight:700; color:var(--text);">No tienes nada por revisar</p>
                             <p style="font-size:13px;">Cuando alguien te pida revisar un comunicado, aparecerá aquí y te llegará un correo.</p>
                         @else
-                            <div style="font-size:40px; margin-bottom:8px;">📭</div>
-                            <p style="font-weight:700; color:var(--text);">No hay comunicados aquí</p>
+                                                        <p style="font-weight:700; color:var(--text);">No hay comunicados aquí</p>
                             <p style="font-size:13px;">Cambia el filtro o crea uno nuevo.</p>
                         @endif
                     </div>

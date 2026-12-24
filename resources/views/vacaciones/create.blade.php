@@ -153,7 +153,7 @@
     {{-- Modal de aviso --}}
     <div class="modal-overlay" id="modal-aviso">
         <div class="modal-box">
-            <p class="modal-title">📋 Aviso Importante</p>
+            <p class="modal-title">Aviso importante</p>
             <p class="modal-body">
                 Las solicitudes de vacaciones deben realizarse con un <strong>mínimo de 7 días de anticipación</strong>.
                 Al continuar, confirmas que estás de acuerdo con este lineamiento y que la información proporcionada es correcta.
@@ -294,10 +294,10 @@
                                 min="1" max="{{ $periodos->isNotEmpty() ? $periodos->first()->dias_disponibles : 0 }}"
                                 value="{{ old('dias_solicitados') }}" placeholder="Ej. 5" required>
                             <div class="dias-warning" id="dias-warning">
-                                ⚠ No puedes solicitar más días de los disponibles.
+                                No puedes solicitar más días de los disponibles.
                             </div>
                             <span class="field-hint">Días hábiles que deseas tomar. Los domingos y días festivos no se cuentan.</span>
-                            @error('dias_solicitados')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('dias_solicitados')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                     </div>
 
@@ -309,7 +309,7 @@
                         </p>
                         {{-- Instrucción según el paso en que va el empleado --}}
                         <div class="cal-ayuda" id="cal-ayuda">
-                            <span>👆</span><span id="cal-ayuda-texto">Primero indica cuántos días quieres tomar.</span>
+                            <span id="cal-ayuda-texto">Primero indica cuántos días quieres tomar.</span>
                         </div>
 
                         {{-- Calendario siempre visible --}}
@@ -335,8 +335,8 @@
                             <div class="fecha-card regreso"><div class="lbl">Regresas a laborar</div><div class="val" id="card-regreso">—</div></div>
                         </div>
 
-                        @error('fecha_inicio_vacaciones')<span class="field-error" style="display:block; margin-top:8px;">⚠ {{ $message }}</span>@enderror
-                        @error('fecha_termino_vacaciones')<span class="field-error" style="display:block; margin-top:8px;">⚠ {{ $message }}</span>@enderror
+                        @error('fecha_inicio_vacaciones')<span class="field-error" style="display:block; margin-top:8px;">{{ $message }}</span>@enderror
+                        @error('fecha_termino_vacaciones')<span class="field-error" style="display:block; margin-top:8px;">{{ $message }}</span>@enderror
 
                         {{-- Resumen del rango calculado --}}
                         <div class="rango-resumen" id="rango-resumen"></div>

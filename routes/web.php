@@ -19,7 +19,6 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SolicitudPermisoController;
 use App\Http\Controllers\SolicitudVacacionController;
 use App\Models\CarruselImage;
-use App\Models\Noticia;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -170,26 +169,6 @@ Route::middleware(['auth', 'role:administrador|recursos_humanos'])->group(functi
     Route::put('/periodos/{id}', [PeriodoVacacionController::class, 'update'])->name('periodos.update');
     Route::delete('/periodos/{id}', [PeriodoVacacionController::class, 'destroy'])->name('periodos.destroy');
     Route::post('/periodos-vacaciones/{id}/toggle-activo', [PeriodoVacacionController::class, 'toggleActivo'])->name('periodos_vacaciones.toggle-activo');
-});
-
-/*
-|--------------------------------------------------------------------------
-| Noticias (panel viejo de marketing; se retira cuando los comunicados estén en producción)
-|--------------------------------------------------------------------------
-*/
-
-Route::middleware(['auth', 'role:administrador|marketing'])->group(function () {
-    Route::get('/noticias', [NoticiaController::class, 'index'])->name('noticias.index');
-    Route::patch('noticias/{noticia}/toggle', [NoticiaController::class, 'toggle'])->name('noticias.toggle');
-    Route::get('/noticias/create', [NoticiaController::class, 'create'])->name('noticias.create');
-    Route::post('/noticias', [NoticiaController::class, 'store'])->name('noticias.store');
-    Route::get('/noticias/{noticia}/edit', [NoticiaController::class, 'edit'])->name('noticias.edit');
-    Route::put('/noticias/{noticia}', [NoticiaController::class, 'update'])->name('noticias.update');
-    Route::delete('/noticias/{noticia}', [NoticiaController::class, 'destroy'])->name('noticias.destroy');
-
-    Route::get('/noticias/{noticia}', function (Noticia $noticia) {
-        return response()->json($noticia);
-    });
 });
 
 /*

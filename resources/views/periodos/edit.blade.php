@@ -238,9 +238,9 @@
 
             // Mensaje en el hint
             if (val < 0) {
-                hint.innerHTML = `<span style="color:var(--rose);">⚠ El mínimo permitido es <strong>0 días</strong>.</span>`;
+                hint.innerHTML = `<span style="color:var(--rose);">El mínimo permitido es <strong>0 días</strong>.</span>`;
             } else if (val > MAX) {
-                hint.innerHTML = `<span style="color:var(--rose);">⚠ No puede superar los <strong>${MAX} días correspondientes</strong>.</span>`;
+                hint.innerHTML = `<span style="color:var(--rose);">No puede superar los <strong>${MAX} días correspondientes</strong>.</span>`;
             } else {
                 hint.innerHTML = `Máximo permitido: <strong>${MAX} días</strong> · Días usados hasta ahora: <strong>${MAX - val}</strong>`;
             }

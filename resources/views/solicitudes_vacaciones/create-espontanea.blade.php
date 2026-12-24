@@ -107,7 +107,7 @@
             @if($errors->any())
                 <div class="error-box" style="margin-bottom:16px;">
                     <p>Por favor corrige los siguientes errores:</p>
-                    <ul>@foreach($errors->all() as $e)<li>⚠️ {{ $e }}</li>@endforeach</ul>
+                    <ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
                 </div>
             @endif
 
@@ -115,7 +115,7 @@
 
                 {{-- Banner RH --}}
                 <div class="rh-banner">
-                    <span class="rh-banner-icon">📋</span>
+                    <span class="rh-banner-icon"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:inline-block;"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg></span>
                     <p class="rh-banner-text">
                         <strong>Registro por Recursos Humanos.</strong>
                         Esta solicitud se registrará en nombre del empleado. Se permite cualquier fecha, incluyendo fechas pasadas. El jefe directo recibirá notificación para aprobar o rechazar.
@@ -159,7 +159,7 @@
                                     </div>
                                 </div>
                             </div>
-                            @error('empleado_id')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('empleado_id')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
 
                         {{-- Períodos del empleado (carga dinámica) --}}
@@ -202,12 +202,12 @@
                             <div class="field">
                                 <label class="field-label" for="fecha_inicio_vacaciones">Fecha de Inicio <span class="req">*</span></label>
                                 <input type="text" name="fecha_inicio_vacaciones" id="fecha_inicio_vacaciones" class="field-input" placeholder="Selecciona fecha" required>
-                                @error('fecha_inicio_vacaciones')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('fecha_inicio_vacaciones')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
                             <div class="field">
                                 <label class="field-label" for="fecha_termino_vacaciones">Fecha de Término <span class="req">*</span></label>
                                 <input type="text" name="fecha_termino_vacaciones" id="fecha_termino_vacaciones" class="field-input" placeholder="Selecciona fecha" required>
-                                @error('fecha_termino_vacaciones')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('fecha_termino_vacaciones')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
 
                             <div class="field">
@@ -217,17 +217,17 @@
                                     style="background:var(--beige-light); font-weight:700; color:var(--brand);"
                                     placeholder="—">
                                 <span class="field-hint">Se calcula con los festivos de la sede del empleado.</span>
-                                @error('dias_solicitados')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('dias_solicitados')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
                             <div class="field">
                                 <label class="field-label" for="fecha_presentarse_trabajar">Regresa a laborar <span class="req">*</span></label>
                                 <input type="text" name="fecha_presentarse_trabajar" id="fecha_presentarse_trabajar" class="field-input" placeholder="Selecciona fecha" required>
                                 <span class="field-hint">Se propone sola; cámbiala si fue distinta.</span>
-                                @error('fecha_presentarse_trabajar')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('fecha_presentarse_trabajar')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
 
                             <div class="col-span-2">
-                                <div class="dias-warning" id="dias-warning">⚠ El empleado no tiene suficientes días disponibles en este período.</div>
+                                <div class="dias-warning" id="dias-warning">El empleado no tiene suficientes días disponibles en este período.</div>
                             </div>
                         </div>
                     </div>

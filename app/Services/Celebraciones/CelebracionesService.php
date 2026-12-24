@@ -47,12 +47,12 @@ class CelebracionesService
             'celebracion_fecha' => $dia,
             'titulo'            => "¡Feliz cumpleaños, {$nombre}!",
             'resumen'           => "Hoy celebramos el cumpleaños de {$persona->name}. ¡Mándale una felicitación!",
-            'contenido'         => "Hoy celebramos el cumpleaños de **{$persona->name}**{$puesto}.\n\nEn este día tan especial le deseamos que todos sus sueños se cumplan y que sea un año lleno de felicidad. ¡Mándale una felicitación! 🎂",
+            'contenido'         => "Hoy celebramos el cumpleaños de **{$persona->name}**{$puesto}.\n\nEn este día tan especial le deseamos que todos sus sueños se cumplan y que sea un año lleno de felicidad. ¡Mándale una felicitación!",
             'imagen'            => $this->generador->cumpleanos($persona, $dia),
         ]);
 
-        $this->felicitar($persona, "🎂 ¡Feliz cumpleaños, {$nombre}!", 'Todo el equipo Dasavena te desea un día increíble.', $comunicado);
-        $this->difundir($comunicado, 'cumpleanos', "🎂 Hoy cumple años {$nombre}", $persona->id);
+        $this->felicitar($persona, "¡Feliz cumpleaños, {$nombre}!", 'Todo el equipo Dasavena te desea un día increíble.', $comunicado);
+        $this->difundir($comunicado, 'cumpleanos', "Hoy cumple años {$nombre}", $persona->id);
 
         return $comunicado;
     }
@@ -75,12 +75,12 @@ class CelebracionesService
             'celebracion_fecha' => $dia,
             'titulo'            => "¡{$textoAnios} con nosotros, {$nombre}!",
             'resumen'           => "Hoy {$persona->name} cumple {$textoAnios} en Dasavena. ¡Gracias por ser parte de nuestra historia!",
-            'contenido'         => "Hoy **{$persona->name}**{$puesto} cumple **{$textoAnios}** en Dasavena.\n\nNos llena de orgullo celebrar un año más de su colaboración y tenacidad. ¡Gracias por ser parte de nuestra historia! 🎉",
+            'contenido'         => "Hoy **{$persona->name}**{$puesto} cumple **{$textoAnios}** en Dasavena.\n\nNos llena de orgullo celebrar un año más de su colaboración y tenacidad. ¡Gracias por ser parte de nuestra historia!",
             'imagen'            => $this->generador->aniversario($persona, $dia),
         ]);
 
-        $this->felicitar($persona, "🎉 ¡Felicidades por tus {$textoAnios} en Dasavena!", 'Gracias por ser parte de nuestra historia.', $comunicado);
-        $this->difundir($comunicado, 'aniversario', "🏅 {$nombre} cumple {$textoAnios} en Dasavena", $persona->id);
+        $this->felicitar($persona, "¡Felicidades por tus {$textoAnios} en Dasavena!", 'Gracias por ser parte de nuestra historia.', $comunicado);
+        $this->difundir($comunicado, 'aniversario', "{$nombre} cumple {$textoAnios} en Dasavena", $persona->id);
 
         return $comunicado;
     }
@@ -121,14 +121,14 @@ class CelebracionesService
             'tipo'              => 'cumpleanos',
             'celebracion'       => 'lista_mes',
             'celebracion_fecha' => $inicio,
-            'titulo'            => "🎂 Cumpleañeros de {$nombreMes}",
-            'resumen'           => "Conoce a quienes cumplen años en {$nombreMes} y felicítalos en su día. 🎉",
-            'contenido'         => "¡Estos son los cumpleañeros de {$nombreMes}! Feliz cumpleaños a todos. 🎉\n\n{$texto}",
+            'titulo'            => "Cumpleañeros de {$nombreMes}",
+            'resumen'           => "Conoce a quienes cumplen años en {$nombreMes} y felicítalos en su día.",
+            'contenido'         => "¡Estos son los cumpleañeros de {$nombreMes}! Feliz cumpleaños a todos.\n\n{$texto}",
             'imagen'            => $this->generador->listaMes($inicio, $secciones),
         ]);
 
         if (! $yaSeAviso) {
-            $this->difundir($comunicado, 'lista_mes', "🎂 Los cumpleañeros de {$nombreMes}");
+            $this->difundir($comunicado, 'lista_mes', "Los cumpleañeros de {$nombreMes}");
         }
 
         return $comunicado;

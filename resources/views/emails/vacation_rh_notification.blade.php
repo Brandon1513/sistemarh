@@ -24,14 +24,14 @@
                 @if($status === 'aprobada')
                 <table width="100%" cellpadding="0" cellspacing="0" style="background:#e8f5ee; border:1.5px solid #b3dfc3; border-radius:10px; padding:12px 16px;">
                     <tr>
-                        <td style="font-size:20px; padding-right:10px; vertical-align:middle;">✅</td>
+                        <td style="font-size:20px; padding-right:10px; vertical-align:middle;"><div style="width:24px; height:24px; border-radius:50%; background:#2d7a4f; color:#ffffff; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:800; line-height:24px; text-align:center;">&#10003;</div></td>
                         <td><p style="margin:0; font-size:14px; font-weight:700; color:#1b6b38;">Solicitud Aprobada por el Jefe Directo</p></td>
                     </tr>
                 </table>
                 @else
                 <table width="100%" cellpadding="0" cellspacing="0" style="background:#fce8ee; border:1.5px solid #f0b3c3; border-radius:10px; padding:12px 16px;">
                     <tr>
-                        <td style="font-size:20px; padding-right:10px; vertical-align:middle;">❌</td>
+                        <td style="font-size:20px; padding-right:10px; vertical-align:middle;"><div style="width:24px; height:24px; border-radius:50%; background:#AA4969; color:#ffffff; font-family:Arial,Helvetica,sans-serif; font-size:13px; font-weight:800; line-height:24px; text-align:center;">&#10005;</div></td>
                         <td><p style="margin:0; font-size:14px; font-weight:700; color:#7a2039;">Solicitud Rechazada por el Jefe Directo</p></td>
                     </tr>
                 </table>
@@ -60,25 +60,25 @@
                 <table width="100%" cellpadding="0" cellspacing="0">
                     <tr><td style="padding:8px 0; border-bottom:1px solid #f0e6f5;">
                         <table width="100%"><tr>
-                            <td style="font-size:13px; color:#7a6682;">📅 Fecha de Inicio</td>
+                            <td style="font-size:13px; color:#7a6682;">Fecha de Inicio</td>
                             <td style="font-size:13px; font-weight:600; color:#2c1a30; text-align:right;">{{ \Carbon\Carbon::parse($vacationRequest->fecha_inicio)->format('d/m/Y') }}</td>
                         </tr></table>
                     </td></tr>
                     <tr><td style="padding:8px 0; border-bottom:1px solid #f0e6f5;">
                         <table width="100%"><tr>
-                            <td style="font-size:13px; color:#7a6682;">📅 Fecha de Fin</td>
+                            <td style="font-size:13px; color:#7a6682;">Fecha de Fin</td>
                             <td style="font-size:13px; font-weight:600; color:#2c1a30; text-align:right;">{{ \Carbon\Carbon::parse($vacationRequest->fecha_fin)->format('d/m/Y') }}</td>
                         </tr></table>
                     </td></tr>
                     <tr><td style="padding:8px 0; border-bottom:1px solid #f0e6f5;">
                         <table width="100%"><tr>
-                            <td style="font-size:13px; color:#7a6682;">🔄 Reincorporación</td>
+                            <td style="font-size:13px; color:#7a6682;">Reincorporación</td>
                             <td style="font-size:13px; font-weight:600; color:#2c1a30; text-align:right;">{{ \Carbon\Carbon::parse($vacationRequest->fecha_reincorporacion)->format('d/m/Y') }}</td>
                         </tr></table>
                     </td></tr>
                     <tr><td style="padding:8px 0;">
                         <table width="100%"><tr>
-                            <td style="font-size:13px; color:#7a6682;">🌴 Días</td>
+                            <td style="font-size:13px; color:#7a6682;">Días</td>
                             <td style="text-align:right;"><span style="background:#f3eef5; color:#6A2C75; font-size:13px; font-weight:800; padding:2px 10px; border-radius:20px;">{{ $vacationRequest->dias_solicitados }} días</span></td>
                         </tr></table>
                     </td></tr>

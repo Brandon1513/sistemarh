@@ -22,11 +22,12 @@ class ComunicadoCorreo extends Mailable
     public function envelope(): Envelope
     {
         $remitente = CorreoComunicados::remitentePara($this->comunicado);
-        $iconos = ['aviso' => '📢 ', 'noticia' => '📰 ', 'red_social' => '📱 ', 'aniversario' => '🏅 '];
+        // Sin emojis: el tipo va en palabras solo cuando aclara (un aviso de RH)
+        $prefijos = ['aviso' => 'Aviso de RH · '];
 
         return new Envelope(
             from: new Address($remitente['correo'], $remitente['nombre']),
-            subject: ($iconos[$this->comunicado->tipo] ?? '') . $this->comunicado->titulo,
+            subject: ($prefijos[$this->comunicado->tipo] ?? '') . $this->comunicado->titulo,
         );
     }
 

@@ -111,8 +111,8 @@ class PasesService
                 $this->push->enviar(
                     $empleado->supervisor,
                     "Pase de {$pase->entry_exit_type}",
-                    PushService::nombreCorto($empleado).', '.Carbon::parse($pase->date)->format('d/m')
-                        .' a las '.substr((string) $pase->entry_exit_time, 0, 5),
+                    PushService::nombreCorto($empleado) . ', ' . Carbon::parse($pase->date)->format('d/m')
+                        . ' a las ' . substr((string) $pase->entry_exit_time, 0, 5),
                     ['destino' => 'aprobaciones', 'tipo' => 'pase', 'id' => $pase->id],
                 );
             }
@@ -146,9 +146,9 @@ class PasesService
                 'entry_exit_type' => $pase->entry_exit_type,
             ];
 
-            User::whereHas('roles', fn ($q) => $q->where('name', 'Seguridad'))
+            User::whereHas('roles', fn($q) => $q->where('name', 'Seguridad'))
                 ->get()
-                ->each(fn (User $guardia) => $guardia->notify(new NotificacionSeguridadPermiso($data)));
+                ->each(fn(User $guardia) => $guardia->notify(new NotificacionSeguridadPermiso($data)));
         });
 
         return $pase;
@@ -173,7 +173,7 @@ class PasesService
         });
 
         if ($documento) {
-            $this->sinRomper(fn () => Storage::disk('public')->delete($documento));
+            $this->sinRomper(fn() => Storage::disk('public')->delete($documento));
         }
     }
 
@@ -186,12 +186,12 @@ class PasesService
 
         $pase->refresh();
 
-        $this->sinRomper(fn () => $pase->user?->notify(new PaseSalidaActualizadoNotification($estado)));
+        $this->sinRomper(fn() => $pase->user?->notify(new PaseSalidaActualizadoNotification($estado, $pase)));
 
-        $this->sinRomper(fn () => $pase->user && $this->push->enviar(
+        $this->sinRomper(fn() => $pase->user && $this->push->enviar(
             $pase->user,
-            $estado === 'aprobado' ? "Tu pase de {$pase->entry_exit_type} fue aprobado ✅" : "Tu pase de {$pase->entry_exit_type} fue rechazado",
-            Carbon::parse($pase->date)->format('d/m').' a las '.substr((string) $pase->entry_exit_time, 0, 5),
+            $estado === 'aprobado' ? "Tu pase de {$pase->entry_exit_type} fue aprobado" : "Tu pase de {$pase->entry_exit_type} fue rechazado",
+            Carbon::parse($pase->date)->format('d/m') . ' a las ' . substr((string) $pase->entry_exit_time, 0, 5),
             ['destino' => 'solicitudes'],
         ));
 

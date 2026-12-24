@@ -8,7 +8,7 @@
             <a href="{{ route('comunicados.admin.index') }}" style="color:#BBA4C0;">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">🎉 Invitación al festejo de cumpleaños</h2>
+            <h2 class="text-xl font-semibold leading-tight text-gray-800">Invitación al festejo de cumpleaños</h2>
         </div>
     </x-slot>
 
@@ -63,11 +63,11 @@
                             <div class="opciones">
                                 <label class="opcion">
                                     <input type="radio" name="variante" value="general" {{ $v('variante') === 'general' ? 'checked' : '' }}>
-                                    <div><strong>🎊 General</strong><span>Con confeti, para toda la empresa</span></div>
+                                    <div><strong>General</strong><span>Con confeti, para toda la empresa</span></div>
                                 </label>
                                 <label class="opcion">
                                     <input type="radio" name="variante" value="turno" {{ $v('variante') === 'turno' ? 'checked' : '' }}>
-                                    <div><strong>📋 Por turno</strong><span>Con la lista de los cumpleañeros del turno</span></div>
+                                    <div><strong>Por turno</strong><span>Con la lista de los cumpleañeros del turno</span></div>
                                 </label>
                             </div>
 
@@ -114,7 +114,7 @@
                                 </label>
                                 <label class="opcion" style="padding:10px 12px;">
                                     <input type="radio" name="cuando" value="programar" {{ old('cuando') === 'programar' ? 'checked' : '' }}>
-                                    <div><strong>⏰ Programar</strong></div>
+                                    <div><strong>Programar</strong></div>
                                 </label>
                             </div>
                             <div class="field" id="campo-publicar" hidden>
@@ -124,7 +124,7 @@
                             </div>
                             <span class="hint">Se publica para todos, con push y un correo al grupo de toda la empresa, desde Recursos Humanos.</span>
 
-                            <button type="submit" class="btn btn-primary" id="btn-publicar">🎉 Publicar invitación</button>
+                            <button type="submit" class="btn btn-primary" id="btn-publicar">Publicar invitación</button>
                         </div>
                     </div>
 
@@ -164,7 +164,7 @@
                 const programar = form.querySelector('input[name=cuando]:checked').value === 'programar';
                 $('campo-publicar').hidden = !programar;
                 $('publicar_en').required = programar;
-                $('btn-publicar').textContent = programar ? '⏰ Programar invitación' : '🎉 Publicar invitación';
+                $('btn-publicar').textContent = programar ? 'Programar invitación' : 'Publicar invitación';
             }
 
             // La vista previa la arma el servidor, con las mismas fuentes que la imagen final

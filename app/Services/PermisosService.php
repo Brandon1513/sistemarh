@@ -71,9 +71,9 @@ class PermisosService
         if ($empalme) {
             $this->error(
                 'fecha_inicio',
-                'Ya tienes un permiso '.$empalme->estado.' del '
-                    .Carbon::parse($empalme->fecha_inicio)->format('d/m/Y').' al '
-                    .Carbon::parse($empalme->fecha_termino)->format('d/m/Y').' que se cruza con estas fechas.'
+                'Ya tienes un permiso ' . $empalme->estado . ' del '
+                    . Carbon::parse($empalme->fecha_inicio)->format('d/m/Y') . ' al '
+                    . Carbon::parse($empalme->fecha_termino)->format('d/m/Y') . ' que se cruza con estas fechas.'
             );
         }
 
@@ -115,7 +115,7 @@ class PermisosService
                 $this->push->enviar(
                     $empleado->supervisor,
                     "Solicitud de {$permiso->tipo}",
-                    PushService::nombreCorto($empleado).': '.$this->rangoCorto($permiso->fecha_inicio, $permiso->fecha_termino),
+                    PushService::nombreCorto($empleado) . ': ' . $this->rangoCorto($permiso->fecha_inicio, $permiso->fecha_termino),
                     ['destino' => 'aprobaciones', 'tipo' => 'permiso', 'id' => $permiso->id],
                 );
             }
@@ -148,7 +148,7 @@ class PermisosService
         });
 
         if ($archivo) {
-            $this->sinRomper(fn () => Storage::disk('public')->delete($archivo));
+            $this->sinRomper(fn() => Storage::disk('public')->delete($archivo));
         }
     }
 
@@ -161,11 +161,13 @@ class PermisosService
 
         $permiso->refresh();
 
-        $this->sinRomper(fn () => $permiso->empleado?->notify(new EstadoPermisoActualizadoNotification($estado)));
+        $this->sinRomper(fn() => $permiso->empleado?->notify(
+            new EstadoPermisoActualizadoNotification($estado, $permiso)
+        ));
 
-        $this->sinRomper(fn () => $permiso->empleado && $this->push->enviar(
+        $this->sinRomper(fn() => $permiso->empleado && $this->push->enviar(
             $permiso->empleado,
-            $estado === 'aprobado' ? 'Tu permiso fue aprobado ✅' : 'Tu permiso fue rechazado',
+            $estado === 'aprobado' ? 'Tu permiso fue aprobado' : 'Tu permiso fue rechazado',
             $this->rangoCorto($permiso->fecha_inicio, $permiso->fecha_termino),
             ['destino' => 'solicitudes'],
         ));
@@ -178,6 +180,6 @@ class PermisosService
         $i = Carbon::parse($inicio);
         $f = Carbon::parse($fin);
 
-        return $i->isSameDay($f) ? $i->format('d/m') : 'del '.$i->format('d/m').' al '.$f->format('d/m');
+        return $i->isSameDay($f) ? $i->format('d/m') : 'del ' . $i->format('d/m') . ' al ' . $f->format('d/m');
     }
 }
