@@ -80,16 +80,16 @@ Route::middleware(['auth', 'role:recursos_humanos'])->group(function () {
 */
 
 // Empleados: administración y nómina. Borrar, solo administración.
-    Route::middleware(['auth', 'role:administrador|nomina'])->group(function () {
-        Route::get('/empleados', [EmpleadoController::class, 'index'])->name('empleados.index');
-        Route::get('/empleados/crear', [EmpleadoController::class, 'create'])->name('empleados.create');
-        Route::post('/empleados', [EmpleadoController::class, 'store'])->name('empleados.store');
-        Route::get('/empleados/{id}/edit', [EmpleadoController::class, 'edit'])->name('empleados.edit');
-        Route::put('/empleados/{id}', [EmpleadoController::class, 'update'])->name('empleados.update');
-        Route::patch('/empleados/{id}/toggle', [EmpleadoController::class, 'toggle'])->name('empleados.toggle');
-    });
-    Route::delete('/empleados/{id}', [EmpleadoController::class, 'destroy'])
-        ->middleware(['auth', 'role:administrador'])->name('empleados.destroy');
+Route::middleware(['auth', 'role:administrador|nomina'])->group(function () {
+    Route::get('/empleados', [EmpleadoController::class, 'index'])->name('empleados.index');
+    Route::get('/empleados/crear', [EmpleadoController::class, 'create'])->name('empleados.create');
+    Route::post('/empleados', [EmpleadoController::class, 'store'])->name('empleados.store');
+    Route::get('/empleados/{id}/edit', [EmpleadoController::class, 'edit'])->name('empleados.edit');
+    Route::put('/empleados/{id}', [EmpleadoController::class, 'update'])->name('empleados.update');
+    Route::patch('/empleados/{id}/toggle', [EmpleadoController::class, 'toggle'])->name('empleados.toggle');
+});
+Route::delete('/empleados/{id}', [EmpleadoController::class, 'destroy'])
+    ->middleware(['auth', 'role:administrador'])->name('empleados.destroy');
 /*
 |--------------------------------------------------------------------------
 | Permisos de ausencia (solicitudes_permisos)
@@ -311,31 +311,31 @@ Route::post('/empleados/{id}/restablecer-contrasena', [EmpleadoController::class
     ->middleware(['auth', 'role:administrador|recursos_humanos|nomina'])
     ->name('empleados.restablecer-password');
 
-     // Alta de empleados desde Excel (nómina)
-    Route::middleware(['auth', 'role:administrador|nomina'])
-        ->prefix('gestion/alta-empleados')
-        ->name('importaciones.')
-        ->controller(ImportacionEmpleadosController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::get('/plantilla', 'plantilla')->name('plantilla');
-            Route::post('/revisar', 'revisar')->name('revisar');
-            Route::get('/{importacion}', 'show')->name('show');
-            Route::post('/{importacion}/aplicar', 'aplicar')->name('aplicar');
-            Route::post('/{importacion}/cancelar', 'cancelar')->name('cancelar');
-            Route::get('/{importacion}/credenciales', 'credenciales')->name('credenciales');
-            Route::delete('/{importacion}/credenciales', 'borrarCredenciales')->name('credenciales.borrar');
-        });
+// Alta de empleados desde Excel (nómina)
+Route::middleware(['auth', 'role:administrador|nomina'])
+    ->prefix('gestion/alta-empleados')
+    ->name('importaciones.')
+    ->controller(ImportacionEmpleadosController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/plantilla', 'plantilla')->name('plantilla');
+        Route::post('/revisar', 'revisar')->name('revisar');
+        Route::get('/{importacion}', 'show')->name('show');
+        Route::post('/{importacion}/aplicar', 'aplicar')->name('aplicar');
+        Route::post('/{importacion}/cancelar', 'cancelar')->name('cancelar');
+        Route::get('/{importacion}/credenciales', 'credenciales')->name('credenciales');
+        Route::delete('/{importacion}/credenciales', 'borrarCredenciales')->name('credenciales.borrar');
+    });
 
-        // Fotos oficiales: quien tenga el permiso (Comunicación) y administración
-    Route::middleware(['auth', 'role_or_permission:administrador|fotos_empleados'])
-        ->prefix('gestion/fotos-oficiales')
-        ->name('fotos.')
-        ->controller(FotoOficialController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::post('/{id}', 'guardar')->name('guardar');
-            Route::delete('/{id}', 'quitar')->name('quitar');
-        });
+// Fotos oficiales: quien tenga el rol de fotos (Comunicación) y administración
+Route::middleware(['auth', 'role:administrador|fotos_oficiales'])
+    ->prefix('gestion/fotos-oficiales')
+    ->name('fotos.')
+    ->controller(FotoOficialController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{id}', 'guardar')->name('guardar');
+        Route::delete('/{id}', 'quitar')->name('quitar');
+    });
 
 require __DIR__ . '/auth.php';

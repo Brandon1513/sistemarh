@@ -509,7 +509,7 @@ class ImportadorEmpleados
     private function avisarComunicacion(array $creados, User $por): void
     {
         try {
-            $correos = User::permission('fotos_empleados')->pluck('email')->filter()->unique()->values()->all();
+                        $correos = User::role('fotos_oficiales')->pluck('email')->filter()->unique()->values()->all();
             if (! $correos) {
                 return;
             }
