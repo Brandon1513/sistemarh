@@ -19,7 +19,7 @@
         'salir'          => 'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1',
     ];
     // Fotos oficiales: quién puede subirlas y cuántas faltan
-    $puedeFotos = Auth::check() && (Auth::user()->hasRole('administrador') || Auth::user()->can('fotos_empleados'));
+    $puedeFotos = Auth::check() && Auth::user()->hasAnyRole(['administrador', 'fotos_oficiales']);
     $sinFotoOficial = $puedeFotos
         ? \App\Models\User::where('incluir_celebraciones', true)->whereNull('foto_oficial')->count()
         : 0;

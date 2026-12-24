@@ -238,7 +238,7 @@ class EmpleadoController extends Controller
         // Si se registró sin foto oficial, se avisa a Comunicación (como en la importación)
         if (! $user->foto_oficial && $user->incluir_celebraciones) {
             try {
-                $correos = User::permission('fotos_empleados')->pluck('email')->filter()->unique()->values()->all();
+                                $correos = User::role('fotos_oficiales')->pluck('email')->filter()->unique()->values()->all();
 
                 if ($correos) {
                     Mail::to($correos)->queue(new \App\Mail\EmpleadosEsperanFoto(
