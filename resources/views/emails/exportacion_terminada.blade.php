@@ -1,4 +1,7 @@
-@php $lista = $e->estado === 'lista'; @endphp
+@php
+    $lista = $e->estado === 'lista';
+    $quincenal = ! empty($e->filtros['corte']);
+@endphp
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -19,11 +22,13 @@
                 <tr>
                     <td style="background:#fff; padding:28px 36px 8px;">
                         <h1 style="margin:0 0 8px; font-size:21px; font-weight:800; color:#2c1a30;">
-                            {{ $lista ? 'Tu exportación está lista' : 'No se pudo generar tu exportación' }}
+                            {{ $lista ? ($quincenal ? 'Reporte quincenal de empleados' : 'Tu exportación está lista') : 'No se pudo generar tu exportación' }}
                         </h1>
                         <p style="margin:0; font-size:14px; color:#7a6682; line-height:1.6;">
                             {{ $lista
-                                ? 'Ya puedes descargarla desde la intranet, en «Mis exportaciones».'
+                                ? ($quincenal
+                                    ? 'El Excel con todos los empleados, activos e inactivos, ya está en «Mis exportaciones». Sirve para revisar altas y bajas. Llega solo el 1 y el 16 de cada mes.'
+                                    : 'Ya puedes descargarla desde la intranet, en «Mis exportaciones».')
                                 : 'Revisa el detalle en «Mis exportaciones» y vuelve a intentarlo. Si se repite, avisa a Sistemas.' }}
                         </p>
                     </td>
@@ -56,7 +61,7 @@
                 </tr>
                 <tr>
                     <td style="background:#f7f3ef; border-top:1.5px solid #e6d9ed; border-radius:0 0 16px 16px; padding:16px 36px; text-align:center;">
-                        <p style="margin:0; font-size:11px; color:#BBA4C0;">Correo automático de la Intranet Dasavena. Si no pediste esta exportación, puedes ignorarlo.</p>
+                        <p style="margin:0; font-size:11px; color:#BBA4C0;">Correo automático de la Intranet Dasavena. @if($quincenal) Lo reciben Recursos Humanos y Nómina. @else Si no pediste esta exportación, puedes ignorarlo. @endif</p>
                     </td>
                 </tr>
             </table>

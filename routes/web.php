@@ -18,6 +18,7 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SolicitudPermisoController;
 use App\Http\Controllers\SolicitudVacacionController;
+use App\Http\Controllers\TarjetaManualController;
 use App\Models\CarruselImage;
 use Illuminate\Support\Facades\Route;
 
@@ -264,13 +265,25 @@ Route::middleware(['auth', 'role:administrador|recursos_humanos'])
         Route::post('/', 'store')->name('store');
     });
 
+// Tarjeta de cumpleaños o aniversario para WhatsApp (RH la descarga; no se publica)
+Route::middleware(['auth', 'role:administrador|recursos_humanos'])
+    ->prefix('gestion/tarjetas')
+    ->name('tarjetas.')
+    ->controller(TarjetaManualController::class)
+    ->group(function () {
+        Route::get('/nueva', 'create')->name('create');
+        Route::post('/vista-previa', 'vistaPrevia')->name('vista-previa');
+        Route::post('/descargar', 'descargar')->name('descargar');
+    });
+
 // Despertador externo para las tareas programadas (no pide sesión; la protege la clave)
 Route::get('/cron/{token}', CronController::class)
     ->middleware('throttle:10,1')
     ->name('cron');
 
-// Mis exportaciones: solo RH y administradores (cada quien ve y descarga solo las suyas)
-Route::middleware(['auth', 'role:administrador|recursos_humanos'])
+// Mis exportaciones: RH, nómina y administradores (cada quien ve y descarga solo las suyas).
+// Nómina entra por el reporte quincenal de empleados.
+Route::middleware(['auth', 'role:administrador|recursos_humanos|nomina'])
     ->prefix('exportaciones')
     ->name('exportaciones.')
     ->controller(ExportacionController::class)

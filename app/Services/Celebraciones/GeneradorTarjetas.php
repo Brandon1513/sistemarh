@@ -17,22 +17,46 @@ class GeneradorTarjetas
     /** ¡Feliz cumpleaños, {nombre}! */
     public function cumpleanos(User $persona, Carbon $dia): string
     {
-        return $this->dibujar('cumpleanos', [
-            'nombre' => self::primerNombre($persona->name),
-        ], $persona, [], "celebraciones/{$dia->format('Y-m')}/cumpleanos-{$persona->id}-{$dia->format('d')}.png");
+        return $this->dibujar('cumpleanos', $this->datosCumpleanos($persona), $persona, [],
+            "celebraciones/{$dia->format('Y-m')}/cumpleanos-{$persona->id}-{$dia->format('d')}.png");
     }
 
     /** ¡Felicidades! N años */
     public function aniversario(User $persona, Carbon $dia): string
     {
+        return $this->dibujar('aniversario', $this->datosAniversario($persona, $dia), $persona, [],
+            "celebraciones/{$dia->format('Y-m')}/aniversario-{$persona->id}-{$dia->format('d')}.png");
+    }
+
+    // ─── Tarjeta manual (RH la descarga para mandarla por WhatsApp; no se guarda ni se publica) ───
+
+    /** El PNG de cumpleaños, sin guardarlo. */
+    public function cumpleanosPng(User $persona): string
+    {
+        return $this->renderizar('cumpleanos', $this->datosCumpleanos($persona), $persona);
+    }
+
+    /** El PNG de aniversario a la fecha $dia, sin guardarlo. */
+    public function aniversarioPng(User $persona, Carbon $dia): string
+    {
+        return $this->renderizar('aniversario', $this->datosAniversario($persona, $dia), $persona);
+    }
+
+    private function datosCumpleanos(User $persona): array
+    {
+        return ['nombre' => self::primerNombre($persona->name)];
+    }
+
+    private function datosAniversario(User $persona, Carbon $dia): array
+    {
         $anios = $persona->aniosEnLaEmpresa($dia);
 
-        return $this->dibujar('aniversario', [
+        return [
             'NOMBRE'        => mb_strtoupper(self::nombreCorto($persona->name)),
             'PUESTO'        => mb_strtoupper((string) $persona->puesto_empleado),
             'ANIOS'         => $anios . ($anios === 1 ? ' AÑO' : ' AÑOS'),
             'FECHA_INGRESO' => $persona->fecha_ingreso?->format('d-m-Y') ?? '',
-        ], $persona, [], "celebraciones/{$dia->format('Y-m')}/aniversario-{$persona->id}-{$dia->format('d')}.png");
+        ];
     }
 
     /**
@@ -112,7 +136,6 @@ class GeneradorTarjetas
         return $png;
     }
 
-    /** Si la lista del mes es larga, la imagen crece para que quepa completa. */
     /** Si la lista del mes es larga, la imagen crece para que quepa completa. */
     private function altoNecesario(array $p, array $secciones): int
     {

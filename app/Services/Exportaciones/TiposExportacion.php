@@ -3,12 +3,14 @@
 namespace App\Services\Exportaciones;
 
 use App\Exports\Concerns\BrandedExport;
+use App\Exports\EmpleadosExport;
 use App\Exports\PermisosExport;
 use App\Exports\PermissionsExport;
 use App\Exports\VacacionesExport;
 use App\Models\Permission;
 use App\Models\SolicitudPermiso;
 use App\Models\SolicitudVacacion;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
@@ -91,6 +93,15 @@ class TiposExportacion
                 'consulta' => fn (array $f) => self::vacaciones(self::filtrosSemana()),
             ],
 
+            // ── Empleados (reporte quincenal para RH y nómina) ───────
+            'empleados_todos' => [
+                'titulo'   => 'Empleados · Activos e inactivos',
+                'archivo'  => 'empleados-activos-e-inactivos',
+                'formato'  => 'xlsx',
+                'excel'    => EmpleadosExport::class,
+                'consulta' => fn (array $f) => self::empleados(),
+            ],
+
             default => throw new InvalidArgumentException("Tipo de exportación desconocido: {$tipo}"),
         };
     }
@@ -98,6 +109,10 @@ class TiposExportacion
     /** El subtítulo del Excel y de la pantalla: qué filtros se usaron. */
     public static function subtitulo(string $tipo, array $filtros): string
     {
+        if (! empty($filtros['corte'])) {
+            return 'Corte al ' . Carbon::parse($filtros['corte'])->locale('es')->isoFormat('D [de] MMMM [de] YYYY') . ' · activos e inactivos';
+        }
+
         if (! empty(self::de($tipo)['semana'])) {
             $semana = self::filtrosSemana();
 
@@ -142,6 +157,19 @@ class TiposExportacion
             SolicitudVacacion::with(['empleado' => fn ($q) => $q->withoutGlobalScope('activo'), 'empleado.supervisor', 'departamento']),
             $f, 'empleado', 'fecha_inicio'
         )->orderBy('fecha_inicio')->orderBy('id');
+    }
+
+    /** Todos los empleados, también los dados de baja. Primero los activos. */
+    private static function empleados(): Builder
+    {
+        return User::withoutGlobalScope('activo')
+            ->with([
+                'supervisor' => fn ($q) => $q->withoutGlobalScope('activo'),
+                'departamento',
+                'sede',
+            ])
+            ->orderByDesc('activo')
+            ->orderBy('name');
     }
 
     /**

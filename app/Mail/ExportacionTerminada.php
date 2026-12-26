@@ -19,9 +19,17 @@ class ExportacionTerminada extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->exportacion->estado === 'lista'
-            ? "Tu exportación está lista · {$this->exportacion->titulo}"
-            : "No se pudo generar tu exportación · {$this->exportacion->titulo}");
+        $e = $this->exportacion;
+
+        // El reporte quincenal de empleados lleva su propio asunto
+        if ($e->estado === 'lista' && ! empty($e->filtros['corte'])) {
+            return new Envelope(subject: 'Reporte quincenal de empleados · corte al '
+                . \Illuminate\Support\Carbon::parse($e->filtros['corte'])->locale('es')->isoFormat('D [de] MMMM'));
+        }
+
+        return new Envelope(subject: $e->estado === 'lista'
+            ? "Tu exportación está lista · {$e->titulo}"
+            : "No se pudo generar tu exportación · {$e->titulo}");
     }
 
     public function content(): Content
