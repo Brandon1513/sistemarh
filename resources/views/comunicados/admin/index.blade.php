@@ -86,7 +86,7 @@
     </style>
 
     <div class="py-10" style="background-image:url('{{ asset('images/background-pattern.png') }}'); min-height:calc(100vh - 64px);">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
 
             @if(session('success'))
                 <div class="alert alert-success">✓ {{ session('success') }}</div>
@@ -129,6 +129,7 @@
                     <div class="botones-nuevo">
                         @if(auth()->user()->hasAnyRole(['recursos_humanos', 'administrador']))
                             <a href="{{ route('festejos.create') }}" class="btn btn-gold">Invitación al festejo</a>
+                            <a href="{{ route('tarjetas.create') }}" class="btn btn-outline">Tarjeta para WhatsApp</a>
                         @endif
 
                         @if(count($creables) > 0)
@@ -140,7 +141,7 @@
                                     <div class="nuevo-panel">
                                         @foreach($creables as $t)
                                             <a href="{{ route('comunicados.admin.create', ['tipo' => $t]) }}" class="nuevo-item">
-                                                <span>{{ $iconosTipo[$t] }}</span> {{ Comunicado::TIPOS[$t] }}
+                                                {{ Comunicado::TIPOS[$t] }}
                                             </a>
                                         @endforeach
                                     </div>

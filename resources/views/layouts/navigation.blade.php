@@ -316,6 +316,12 @@
                                 <div class="panel-item-icon" style="background:#e8f5ee; color:#1b6b38;">{!! $icono('agregar') !!}</div>
                                 Alta de empleados (Excel)
                             </a>
+                            @unless(Auth::user()->hasAnyRole(['administrador','recursos_humanos']))
+                                <a href="{{ route('exportaciones.index') }}" class="panel-item {{ request()->routeIs('exportaciones.*') ? 'active' : '' }}">
+                                    <div class="panel-item-icon" style="background:#f3eef5; color:#6A2C75;">{!! $icono('descargas') !!}</div>
+                                    Mis exportaciones
+                                </a>
+                            @endunless
                         @endif
                         @if($puedeFotos)
                             <a href="{{ route('fotos.index') }}" class="panel-item {{ request()->routeIs('fotos.*') ? 'active' : '' }}">
@@ -550,6 +556,11 @@
                         <a href="{{ route('importaciones.index') }}" class="mob-link {{ request()->routeIs('importaciones.*') ? 'active' : '' }}">
                             <span class="mob-icon">{!! $icono('agregar') !!}</span> Alta de empleados (Excel)
                         </a>
+                        @unless(Auth::user()->hasAnyRole(['administrador','recursos_humanos']))
+                            <a href="{{ route('exportaciones.index') }}" class="mob-link {{ request()->routeIs('exportaciones.*') ? 'active' : '' }}">
+                                <span class="mob-icon">{!! $icono('descargas') !!}</span> Mis exportaciones
+                            </a>
+                        @endunless
                     @endif
                     @if($puedeFotos)
                         <a href="{{ route('fotos.index') }}" class="mob-link {{ request()->routeIs('fotos.*') ? 'active' : '' }}">

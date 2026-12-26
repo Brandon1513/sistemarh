@@ -27,8 +27,10 @@ Schedule::command('queue:work --stop-when-empty --max-time=40 --tries=3')
 Schedule::command('celebraciones:publicar-dia')->dailyAt('07:00')->withoutOverlapping();
 Schedule::command('celebraciones:lista-mes')->monthlyOn(1, '07:05')->withoutOverlapping();
 
+// Excel de todos los empleados (activos e inactivos) para RH y nómina: el 1 y el 16 de cada mes
+Schedule::command('empleados:reporte-quincenal')->cron('30 7 1,16 * *')->withoutOverlapping();
+
 // Exportaciones: borra las vencidas (7 días) y marca las atoradas
 Schedule::command('exportaciones:limpiar')->dailyAt('03:10');
 
 Schedule::command('empleados:limpiar-credenciales')->hourly();
-
