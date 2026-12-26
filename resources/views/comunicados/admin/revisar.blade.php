@@ -4,7 +4,7 @@
             <a href="{{ route('comunicados.admin.index', ['estado' => 'por_revisar']) }}" style="color:#BBA4C0;">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">🔎 Revisar comunicado</h2>
+            <h2 class="text-xl font-semibold leading-tight text-gray-800">Revisar comunicado</h2>
         </div>
     </x-slot>
 
@@ -46,11 +46,11 @@
                     <div class="card-body">
                         <div><span class="chip">{{ $comunicado->tipo_nombre }}</span></div>
                         <h1 class="titulo">{{ $comunicado->titulo }}</h1>
-                        <p class="meta">✍ {{ $comunicado->firma }}</p>
+                        <p class="meta">Firma: {{ $comunicado->firma }}</p>
                         @if($comunicado->resumen)<p class="meta" style="font-style:italic;">{{ $comunicado->resumen }}</p>@endif
                         <div class="contenido">{{ \App\Support\TextoComunicado::html($comunicado->contenido) }}</div>
                         @if($comunicado->enlace)
-                            <p><a href="{{ $comunicado->enlace }}" target="_blank" rel="noopener" style="color:var(--brand); font-weight:600;">🔗 {{ $comunicado->enlace }}</a></p>
+                            <p><a href="{{ $comunicado->enlace }}" target="_blank" rel="noopener" style="color:var(--brand); font-weight:600;">{{ $comunicado->enlace }}</a></p>
                         @endif
                         @if($comunicado->imagenes->isNotEmpty())
                             <p class="card-title">Galería</p>
@@ -88,7 +88,7 @@
                             <form method="POST" action="{{ route('comunicados.admin.devolver', $comunicado) }}" style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
                                 @csrf
                                 <textarea name="comentario" class="textarea" maxlength="2000" placeholder="¿Qué hay que corregir? Ej. La fecha del pago es el viernes 16, no el 15.">{{ old('comentario') }}</textarea>
-                                @error('comentario')<span class="error">⚠ {{ $message }}</span>@enderror
+                                @error('comentario')<span class="error">{{ $message }}</span>@enderror
                                 <button class="btn btn-rose">↩ Devolver con comentarios</button>
                             </form>
                         </div>

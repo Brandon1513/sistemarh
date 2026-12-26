@@ -68,7 +68,7 @@ class FestejoController extends Controller
             'celebracion_fecha' => $datos['fecha'],
             'celebracion_datos' => $datos,
             'autor_id'          => $request->user()->id,
-            'titulo'            => "🎉 Festejo de cumpleaños de {$nombreMes}" . ($esTurno ? " · " . ucfirst($nombreTurno) : ''),
+            'titulo'            => "Festejo de cumpleaños de {$nombreMes}" . ($esTurno ? " · " . ucfirst($nombreTurno) : ''),
             'resumen'           => $variables['HORA_LUGAR'] . ', el ' . mb_strtolower($variables['FECHA_LARGA']) . '.',
             'contenido'         => $this->texto($datos, $variables, $secciones, $nombreMes),
             'imagen'            => $this->generador->guardarFestejo($datos['variante'], $variables, $secciones, $mes),

@@ -49,14 +49,14 @@
                             <label class="field-label" for="nombre">Nombre <span class="req">*</span></label>
                             <input id="nombre" name="nombre" type="text" class="field-input" maxlength="100" required
                                 value="{{ old('nombre', $dia->nombre) }}" placeholder="Ej. Virgen de Zapopan, Puente de Día de Muertos">
-                            @error('nombre')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('nombre')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
 
                         <div class="field">
                             <label class="field-label" for="fecha">Fecha <span class="req">*</span></label>
                             <input id="fecha" name="fecha" type="date" class="field-input" required
                                 value="{{ old('fecha', $fechaActual) }}">
-                            @error('fecha')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('fecha')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
 
                         <label class="check">
@@ -79,7 +79,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            @error('sede_id')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('sede_id')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                     </div>
 

@@ -63,7 +63,7 @@
                                 <tr>
                                     <td style="padding:8px 0; border-bottom:1px solid #f0e6f5;">
                                         <table width="100%"><tr>
-                                            <td style="font-size:13px; color:#7a6682;">📅 Fecha de Inicio</td>
+                                            <td style="font-size:13px; color:#7a6682;">Fecha de Inicio</td>
                                             <td style="font-size:13px; font-weight:600; color:#2c1a30; text-align:right;">{{ \Carbon\Carbon::parse($permiso->fecha_inicio)->format('d/m/Y') }}</td>
                                         </tr></table>
                                     </td>
@@ -71,7 +71,7 @@
                                 <tr>
                                     <td style="padding:8px 0; border-bottom:1px solid #f0e6f5;">
                                         <table width="100%"><tr>
-                                            <td style="font-size:13px; color:#7a6682;">📅 Fecha de Término</td>
+                                            <td style="font-size:13px; color:#7a6682;">Fecha de Término</td>
                                             <td style="font-size:13px; font-weight:600; color:#2c1a30; text-align:right;">{{ \Carbon\Carbon::parse($permiso->fecha_termino)->format('d/m/Y') }}</td>
                                         </tr></table>
                                     </td>
@@ -79,7 +79,7 @@
                                 <tr>
                                     <td style="padding:8px 0;">
                                         <table width="100%"><tr>
-                                            <td style="font-size:13px; color:#7a6682; vertical-align:top;">📝 Motivo</td>
+                                            <td style="font-size:13px; color:#7a6682; vertical-align:top;">Motivo</td>
                                             <td style="font-size:13px; font-weight:600; color:#2c1a30; text-align:right;">{{ $permiso->motivo }}</td>
                                         </tr></table>
                                     </td>

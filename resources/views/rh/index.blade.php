@@ -9,7 +9,7 @@
             </h2>
             @if(!request()->hasAny(['search','start_date','end_date']))
                 <span class="px-3 py-1 text-xs font-semibold rounded-full" style="background:#f3eef5; color:#6A2C75;">
-                    📅 Semana nominal actual
+                    Semana nominal actual
                 </span>
             @endif
         </div>

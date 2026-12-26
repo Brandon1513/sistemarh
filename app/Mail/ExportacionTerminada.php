@@ -20,8 +20,8 @@ class ExportacionTerminada extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(subject: $this->exportacion->estado === 'lista'
-            ? "✅ Tu exportación está lista: {$this->exportacion->titulo}"
-            : "⚠️ No se pudo generar: {$this->exportacion->titulo}");
+            ? "Tu exportación está lista · {$this->exportacion->titulo}"
+            : "No se pudo generar tu exportación · {$this->exportacion->titulo}");
     }
 
     public function content(): Content

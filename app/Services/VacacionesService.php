@@ -199,7 +199,7 @@ class VacacionesService
 
         $this->sinRomper(fn () => $solicitud->empleado && $this->push->enviar(
             $solicitud->empleado,
-            'Tus vacaciones fueron aprobadas ✅',
+            'Tus vacaciones fueron aprobadas',
             $this->rangoCorto($solicitud->fecha_inicio, $solicitud->fecha_fin),
             ['destino' => 'solicitudes'],
         ));

@@ -1,28 +1,37 @@
 <?php
 
 namespace App\Notifications;
- 
+
+use App\Support\AsuntoCorreo as A;
+use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
- 
+
+/** A Seguridad: un empleado estará de vacaciones. */
 class VacationSecurityNotification extends Notification
 {
-    protected $vacationRequest;
- 
+    use Queueable;
+
+    public $vacationRequest;
+
     public function __construct($vacationRequest)
     {
         $this->vacationRequest = $vacationRequest;
     }
- 
-    public function via($notifiable) { return ['mail']; }
- 
+
+    public function via($notifiable)
+    {
+        return ['mail'];
+    }
+
     public function toMail($notifiable)
     {
+        $v = $this->vacationRequest;
+
         return (new MailMessage)
-            ->subject('🔐 Aviso de Seguridad — Vacaciones Aprobadas')
+            ->subject(A::armar('Vacaciones aprobadas', A::nombre($v->empleado?->name), A::rango($v->fecha_inicio, $v->fecha_fin), 'Seguridad'))
             ->view('emails.vacation_security', [
-                'vacationRequest' => $this->vacationRequest,
+                'vacationRequest' => $v,
             ]);
     }
 }
- 

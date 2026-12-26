@@ -209,7 +209,7 @@
                                                 <p style="font-weight:600; font-size:13px; line-height:1.3;">
                                                     {{ $solicitud->empleado->name ?? 'N/A' }}
                                                     @if($solicitud->tipo === 'espontanea')
-                                                        <span class="badge-espontanea">📋 RH</span>
+                                                        <span class="badge-espontanea">RH</span>
                                                     @endif
                                                 </p>
                                                 <p style="font-size:11px; color:var(--muted);">{{ $solicitud->departamento->name ?? '' }}</p>

@@ -13,7 +13,7 @@
     <style>
         :root { --brand:#6A2C75; --brand-dark:#541f5c; --brand-light:#f3eef5; --brand-mid:#BBA4C0; --gold:#D6A644; --gold-pale:#faf3e0; --brown:#473524; --rose:#AA4969; --beige-light:#f7f3ef; --border:#e6d9ed; --text:#2c1a30; --muted:#7a6682; }
 
-        .news-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:22px; }
+        .news-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:22px; }
 
         .news-card { background:#fff; border-radius:14px; border:1px solid var(--border); overflow:hidden; cursor:pointer; box-shadow:0 1px 3px rgba(106,44,117,.06),0 6px 18px rgba(106,44,117,.05); transition:transform .2s,box-shadow .2s; }
         .news-card:hover { transform:translateY(-4px); box-shadow:0 8px 28px rgba(106,44,117,.14); }
@@ -22,7 +22,7 @@
         .img-fondo  { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(22px) saturate(1.1); transform:scale(1.2); opacity:.55; }
         .img-frente { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
 
-        .news-card-ph  { width:100%; height:190px; display:flex; align-items:center; justify-content:center; font-size:42px;
+        .news-card-ph  { width:100%; height:190px; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,255,255,.85);
                          background:radial-gradient(circle at 80% 15%, rgba(214,166,68,.45), transparent 45%), linear-gradient(135deg, var(--brand) 0%, #2a0a32 100%); }
 
         .news-card-body { padding:16px; }
@@ -76,8 +76,7 @@
     </style>
 
     @php
-        $iconos = ['noticia' => '📰', 'aviso' => '📢', 'red_social' => '📱', 'cumpleanos' => '🎂'];
-
+        
         // Para los avisos de RH, la categoría (Nómina, Aguinaldo...) dice más que "Aviso de RH"
         $etiqueta = fn ($c) => $c->tipo === 'aviso' && $c->categoria
             ? (\App\Models\Comunicado::CATEGORIAS_AVISO[$c->categoria] ?? $c->tipo_nombre)
@@ -85,17 +84,16 @@
     @endphp
 
     <div class="py-12" style="background-image:url('{{ asset('images/background-pattern.png') }}'); min-height:calc(100vh - 64px);">
-        <div class="max-w-6xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
 
             <div style="background:#fff; border-radius:16px; padding:32px 32px 40px; border:1px solid var(--border); box-shadow:0 1px 3px rgba(106,44,117,.07),0 8px 24px rgba(106,44,117,.06);">
 
-                <p class="page-title">📣 Comunicados</p>
+                <p class="page-title">Comunicados</p>
                 <p class="page-sub">Avisos de Recursos Humanos y noticias de la empresa.</p>
 
                 @if($noticias->isEmpty())
                     <div class="vacio">
-                        <div style="font-size:40px; margin-bottom:8px;">📭</div>
-                        <p style="font-weight:700; color:var(--text);">Aún no hay comunicados</p>
+                                                <p style="font-weight:700; color:var(--text);">Aún no hay comunicados</p>
                         <p style="font-size:13px;">Cuando se publique uno, aparecerá aquí.</p>
                     </div>
                 @else
@@ -108,11 +106,11 @@
                                         <img src="{{ $noticia->imagen_url }}" class="img-frente" alt="{{ $noticia->titulo }}" loading="lazy">
                                     </div>
                                 @else
-                                    <div class="news-card-ph">{{ $iconos[$noticia->tipo] ?? '📣' }}</div>
+                                    <div class="news-card-ph">{{ $etiqueta($noticia) }}</div>
                                 @endif
                                 <div class="news-card-body">
                                     <p class="news-card-date">
-                                        @if($noticia->fijado)📌 @endif
+                                        @if($noticia->fijado)<span style="color:#8a6a1f;">FIJADO ·</span> @endif
                                         {{ $noticia->publicado_en?->format('d/m/Y') }}
                                     </p>
                                     <h3 class="news-card-title">{{ $noticia->titulo }}</h3>
@@ -138,7 +136,11 @@
     </div>
 
     {{-- Modales --}}
-    @foreach($noticias as $noticia)
+    @php
+        $modales = collect($noticias->items());
+        if ($destacado && ! $modales->contains('id', $destacado->id)) { $modales->push($destacado); }
+    @endphp
+    @foreach($modales as $noticia)
         <div class="news-modal" id="modal-{{ $noticia->id }}" onclick="handleBg(event,{{ $noticia->id }})">
             <div class="news-modal-box">
                 <button class="modal-close" onclick="closeModal({{ $noticia->id }})">✕</button>
@@ -151,7 +153,7 @@
                     <div class="modal-meta">
                         <span class="news-card-tag tag-{{ $noticia->tipo }}">{{ $etiqueta($noticia) }}</span>
                         <span>{{ $noticia->publicado_en?->locale('es')->isoFormat('D [de] MMMM [de] YYYY') }}</span>
-                        @if($noticia->firma)<span>✍ {{ $noticia->firma }}</span>@endif
+                        @if($noticia->firma)<span>Firma: {{ $noticia->firma }}</span>@endif
                     </div>
                     <h2 class="modal-title">{{ $noticia->titulo }}</h2>
 
@@ -174,7 +176,7 @@
                     @if($noticia->enlace)
                         <p style="margin-top:14px;font-size:13.5px;">
                             <a href="{{ $noticia->enlace }}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600;">
-                                {{ $noticia->tipo === 'red_social' ? '📱 Ver la publicación' : '🔗 Abrir enlace' }}
+                                {{ $noticia->tipo === 'red_social' ? 'Ver la publicación →' : 'Abrir enlace →' }}
                             </a>
                         </p>
                     @endif
@@ -214,6 +216,9 @@
         function collapseText(id){ document.getElementById('full-'+id).style.display='none'; document.getElementById('short-'+id).style.display='block'; }
         function openLightbox(src){ document.getElementById('lightbox-img').src=src; document.getElementById('lightbox').classList.add('show'); }
         function closeLightbox()  { document.getElementById('lightbox').classList.remove('show'); }
+        @if($destacado)
+            document.addEventListener('DOMContentLoaded', () => openModal({{ $destacado->id }}));
+        @endif
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeLightbox(); document.querySelectorAll('.news-modal.show').forEach(m => m.classList.remove('show')); document.body.style.overflow=''; } });
     </script>
 </x-app-layout>

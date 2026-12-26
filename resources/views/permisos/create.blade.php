@@ -145,12 +145,12 @@
                             <div class="field">
                                 <label class="field-label" for="fecha_inicio">Fecha de Inicio <span class="req">*</span></label>
                                 <input type="date" name="fecha_inicio" id="fecha_inicio" class="field-input" value="{{ old('fecha_inicio') }}" required>
-                                @error('fecha_inicio')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('fecha_inicio')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
                             <div class="field">
                                 <label class="field-label" for="fecha_termino">Fecha de Término <span class="req">*</span></label>
                                 <input type="date" name="fecha_termino" id="fecha_termino" class="field-input" value="{{ old('fecha_termino') }}" required>
-                                @error('fecha_termino')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('fecha_termino')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
                             <div class="col-span-2 field">
                                 <label class="field-label" for="fecha_regreso_laborar">
@@ -165,7 +165,7 @@
                         {{-- Días calculados automáticamente --}}
                         <div id="dias-badge" style="display:none; margin-top:14px; padding:10px 14px; background:var(--brand-light); border:1px solid var(--border); border-radius:9px;">
                             <p style="font-size:13px; color:var(--brand); font-weight:600; margin:0;">
-                                📅 Duración: <strong id="dias-count">—</strong> día(s) hábiles
+                                Duración: <strong id="dias-count">—</strong> día(s) hábiles
                             </p>
                         </div>
                     </div>
@@ -182,9 +182,9 @@
                             <label class="field-label">Tipo de Solicitud <span class="req">*</span></label>
                             <div class="tipo-grid">
                                 @foreach([
-                                    ['value'=>'Permiso',    'icon'=>'📋', 'class'=>'icon-permiso',    'sel'=>'selected-permiso'],
-                                    ['value'=>'Comisión',   'icon'=>'🚗', 'class'=>'icon-comision',   'sel'=>'selected-comision'],
-                                    ['value'=>'Suspensión', 'icon'=>'⛔', 'class'=>'icon-suspension', 'sel'=>'selected-suspension'],
+                                    ['value'=>'Permiso',    'icon'=>'P', 'class'=>'icon-permiso',    'sel'=>'selected-permiso'],
+                                    ['value'=>'Comisión',   'icon'=>'C', 'class'=>'icon-comision',   'sel'=>'selected-comision'],
+                                    ['value'=>'Suspensión', 'icon'=>'S', 'class'=>'icon-suspension', 'sel'=>'selected-suspension'],
                                 ] as $t)
                                     <label class="tipo-card {{ old('tipo') === $t['value'] ? $t['sel'] : '' }}"
                                         id="tipo-card-{{ Str::slug($t['value']) }}"
@@ -195,7 +195,7 @@
                                     </label>
                                 @endforeach
                             </div>
-                            @error('tipo')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('tipo')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
 
                         {{-- Goce de sueldo --}}
@@ -204,14 +204,14 @@
                             <div class="goce-grid">
                                 <label class="goce-pill {{ old('tipo_permiso') === 'Con Goce de Sueldo' ? 'selected-con' : '' }}" id="goce-con" onclick="selectGoce('Con Goce de Sueldo')">
                                     <input type="radio" name="tipo_permiso" value="Con Goce de Sueldo" {{ old('tipo_permiso') === 'Con Goce de Sueldo' ? 'checked' : '' }}>
-                                    <span>✅ Con Goce de Sueldo</span>
+                                    <span>Con Goce de Sueldo</span>
                                 </label>
                                 <label class="goce-pill {{ old('tipo_permiso') === 'Sin Goce de Sueldo' ? 'selected-sin' : '' }}" id="goce-sin" onclick="selectGoce('Sin Goce de Sueldo')">
                                     <input type="radio" name="tipo_permiso" value="Sin Goce de Sueldo" {{ old('tipo_permiso') === 'Sin Goce de Sueldo' ? 'checked' : '' }}>
-                                    <span>⚠️ Sin Goce de Sueldo</span>
+                                    <span>Sin Goce de Sueldo</span>
                                 </label>
                             </div>
-                            @error('tipo_permiso')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('tipo_permiso')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                     </div>
 
@@ -229,7 +229,7 @@
                                 <span class="field-hint">Sé claro y específico.</span>
                                 <span id="char-count">0 / 500</span>
                             </div>
-                            @error('motivo')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('motivo')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                     </div>
 
@@ -243,13 +243,13 @@
                         <div class="dropzone" id="dropzone">
                             <input type="file" name="archivo" id="archivo" accept="image/*,.pdf" onchange="previewDoc(event)">
                             <div id="dz-content">
-                                <div class="dropzone-icon">📎</div>
+                                <div class="dropzone-icon" style="color:#6A2C75;"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:inline-block;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg></div>
                                 <p><strong>Haz clic para adjuntar</strong> o arrastra aquí</p>
                                 <p style="margin-top:4px;font-size:12px;">Imagen o PDF · Máx 2MB</p>
                             </div>
                         </div>
                         <div id="preview"></div>
-                        @error('archivo')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                        @error('archivo')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
 
                     {{-- Errores generales --}}

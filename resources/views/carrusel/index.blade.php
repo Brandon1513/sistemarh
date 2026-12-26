@@ -137,11 +137,11 @@
                                 <div class="img-actions">
                                     <button class="img-action-btn btn-edit" title="Editar"
                                         onclick="openEditModal({{ $image->id }}, '{{ addslashes($image->titulo) }}', '{{ addslashes($image->descripcion) }}', '{{ Storage::url($image->image) }}')">
-                                        ✏️
+                                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 16.536 9 17l.464-3.536z"/><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16"/></svg>
                                     </button>
                                     <button class="img-action-btn btn-delete" title="Eliminar"
                                         onclick="deleteImage({{ $image->id }})">
-                                        🗑️
+                                        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16"/></svg>
                                     </button>
                                 </div>
 

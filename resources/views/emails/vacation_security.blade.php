@@ -12,7 +12,7 @@
             <tr><td style="background:#fff; padding:28px 36px 0;">
                 <table width="100%" cellpadding="0" cellspacing="0" style="background:#faf3e0; border:1.5px solid #EED39B; border-radius:10px; padding:14px 16px; margin-bottom:20px;">
                     <tr>
-                        <td style="font-size:24px; padding-right:12px; vertical-align:middle;">🔐</td>
+                        <td style="font-size:24px; padding-right:12px; vertical-align:middle;"><div style="width:30px; height:30px; border-radius:50%; background:#6A2C75; color:#ffffff; font-family:Arial,Helvetica,sans-serif; font-size:16px; font-weight:800; line-height:30px; text-align:center;">i</div></td>
                         <td><p style="margin:0; font-size:14px; font-weight:800; color:#473524;">Aviso para el área de Seguridad</p>
                             <p style="margin:3px 0 0; font-size:12px; color:#7a6050;">El siguiente empleado tiene vacaciones aprobadas. Permítele la salida en las fechas indicadas.</p>
                         </td>
@@ -39,13 +39,13 @@
                 <table width="100%" cellpadding="0" cellspacing="0">
                     <tr><td style="padding:8px 0; border-bottom:1px solid #f0e6f5;">
                         <table width="100%"><tr>
-                            <td style="font-size:13px; color:#7a6682;">📅 Período</td>
+                            <td style="font-size:13px; color:#7a6682;">Período</td>
                             <td style="font-size:13px; font-weight:700; color:#2c1a30; text-align:right;">{{ \Carbon\Carbon::parse($vacationRequest->fecha_inicio)->format('d/m/Y') }} al {{ \Carbon\Carbon::parse($vacationRequest->fecha_fin)->format('d/m/Y') }}</td>
                         </tr></table>
                     </td></tr>
                     <tr><td style="padding:8px 0;">
                         <table width="100%"><tr>
-                            <td style="font-size:13px; color:#7a6682;">🔄 Regresa el</td>
+                            <td style="font-size:13px; color:#7a6682;">Regresa el</td>
                             <td style="font-size:13px; font-weight:700; color:#2c1a30; text-align:right;">{{ \Carbon\Carbon::parse($vacationRequest->fecha_reincorporacion)->format('d/m/Y') }}</td>
                         </tr></table>
                     </td></tr>

@@ -147,7 +147,7 @@
                                 <input type="hidden" name="position" value="{{ $authUser->puesto_empleado ?? old('position') }}">
                                 <input type="text" class="field-input" value="{{ $authUser->puesto_empleado ?? 'Sin puesto registrado' }}" readonly
                                     style="background:var(--beige-light);color:var(--muted);cursor:not-allowed;border-color:#ede3f2;">
-                                @error('position')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('position')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
 
                             {{-- Departamento: oculto real + visible readonly --}}
@@ -156,7 +156,7 @@
                                 <input type="hidden" name="department_id" value="{{ $authUser->departamento_id ?? old('department_id') }}">
                                 <input type="text" class="field-input" value="{{ $authUser->departamento->name ?? 'Sin departamento registrado' }}" readonly
                                     style="background:var(--beige-light);color:var(--muted);cursor:not-allowed;border-color:#ede3f2;">
-                                @error('department_id')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('department_id')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
                         </div>
                     </div>
@@ -193,7 +193,7 @@
                                     </div>
                                 </label>
                             </div>
-                            @error('entry_exit_type')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('entry_exit_type')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
 
                         <div class="form-grid">
@@ -203,7 +203,7 @@
                                     class="field-input @error('official_schedule') has-error @enderror"
                                     value="{{ old('official_schedule') }}" required>
                                 <span class="field-hint">Tu horario de trabajo habitual</span>
-                                @error('official_schedule')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('official_schedule')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
                             <div class="field">
                                 <label class="field-label" for="entry_exit_time">Hora de Entrada/Salida <span class="req">*</span></label>
@@ -211,14 +211,14 @@
                                     class="field-input @error('entry_exit_time') has-error @enderror"
                                     value="{{ old('entry_exit_time') }}" required>
                                 <span class="field-hint">La hora real del permiso</span>
-                                @error('entry_exit_time')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('entry_exit_time')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
                             <div class="col-span-2 field">
                                 <label class="field-label" for="date">Fecha del Permiso <span class="req">*</span></label>
                                 <input type="date" name="date" id="date"
                                     class="field-input @error('date') has-error @enderror"
                                     value="{{ old('date') }}" required>
-                                @error('date')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                                @error('date')<span class="field-error">{{ $message }}</span>@enderror
                             </div>
                         </div>
                     </div>
@@ -238,7 +238,7 @@
                                 <span class="field-hint">Sé claro y específico con el motivo.</span>
                                 <span id="char-count" style="font-size:12px; color:var(--muted);">0 / 500</span>
                             </div>
-                            @error('reason')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                            @error('reason')<span class="field-error">{{ $message }}</span>@enderror
                         </div>
                     </div>
 
@@ -252,13 +252,13 @@
                         <div class="dropzone" id="dropzone">
                             <input type="file" name="supporting_document" id="supporting_document" accept="image/*,.pdf" onchange="previewDoc(event)">
                             <div id="dz-content">
-                                <div class="dropzone-icon">📎</div>
+                                <div class="dropzone-icon" style="color:#6A2C75;"><svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:inline-block;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg></div>
                                 <p><strong>Haz clic para adjuntar</strong> o arrastra aquí</p>
                                 <p style="margin-top:4px; font-size:12px;">Imagen o PDF</p>
                             </div>
                         </div>
                         <div id="preview"></div>
-                        @error('supporting_document')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                        @error('supporting_document')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
 
                     {{-- Aviso de privacidad --}}
@@ -273,7 +273,7 @@
                                 <a href="https://dasavena.com/pages/terminos-condiciones/#aviso-privacidad" target="_blank" onclick="event.stopPropagation()">Aviso de Privacidad</a>.
                             </span>
                         </label>
-                        @error('aviso_privacidad')<span class="field-error">⚠ {{ $message }}</span>@enderror
+                        @error('aviso_privacidad')<span class="field-error">{{ $message }}</span>@enderror
                     </div>
 
                     {{-- Footer --}}

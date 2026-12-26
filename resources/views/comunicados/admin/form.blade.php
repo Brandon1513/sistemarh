@@ -3,8 +3,7 @@
 
     $editando = $comunicado->exists;
     $tipo = old('tipo', $comunicado->tipo);
-    $iconosTipo = ['noticia' => '📰', 'red_social' => '📱', 'aviso' => '📢'];
-
+    
     // "Necesita revisión" viene marcado si regresó con errores pidiendo revisión,
     // o si se lo devolvieron (para reenviarlo al mismo revisor)
     $pideRevision = old('accion') === 'revision' || (! old() && $comunicado->estado === 'devuelto');
@@ -21,7 +20,7 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             </a>
             <h2 class="text-xl font-semibold leading-tight text-gray-800">
-                {{ $editando ? 'Editar' : 'Nuevo' }} · {{ $iconosTipo[$tipo] ?? '' }} {{ Comunicado::TIPOS[$tipo] ?? 'Comunicado' }}
+                {{ $editando ? 'Editar' : 'Nuevo' }} · {{ Comunicado::TIPOS[$tipo] ?? 'Comunicado' }}
             </h2>
             @if($editando)
                 <span class="px-3 py-1 text-xs font-bold rounded-full" style="background:#f3eef5; color:#6A2C75;">{{ $comunicado->estado_nombre }}</span>
@@ -129,7 +128,7 @@
                 <div class="alert alert-success">✓ {{ session('success') }}</div>
             @endif
             @if(session('warning'))
-                <div class="alert alert-warning">⚠ {{ session('warning') }}</div>
+                <div class="alert alert-warning">{{ session('warning') }}</div>
             @endif
             @if($errors->any())
                 <div class="alert alert-error">
@@ -152,7 +151,7 @@
             {{-- Si está programado, se recuerda cuándo sale --}}
             @if($comunicado->estado === 'programado' && $comunicado->publicar_en)
                 <div class="alert alert-programado">
-                    ⏰ Este comunicado se publicará solo el <strong>{{ $comunicado->publicar_en->locale('es')->isoFormat('dddd D [de] MMMM [a las] H:mm') }}</strong>.
+                    Este comunicado se publicará solo el <strong>{{ $comunicado->publicar_en->locale('es')->isoFormat('dddd D [de] MMMM [a las] H:mm') }}</strong>.
                     Si lo guardas como borrador, deja de estar programado.
                 </div>
             @endif
@@ -309,7 +308,7 @@
                                 </div>
 
                                 <div class="alcance">
-                                    👥 <span>Le llegará a <strong id="total-destinatarios">…</strong> <span id="palabra-personas">personas</span></span>
+                                    <span>Le llegará a <strong id="total-destinatarios">…</strong> <span id="palabra-personas">personas</span></span>
                                 </div>
                             </div>
                         </div>
@@ -330,7 +329,7 @@
                                         </label>
                                         <label class="para-opcion">
                                             <input type="radio" name="cuando" value="programar" {{ $cuando === 'programar' ? 'checked' : '' }}>
-                                            <div><strong>⏰ Programar</strong></div>
+                                            <div><strong>Programar</strong></div>
                                         </label>
                                     </div>
 
@@ -338,14 +337,14 @@
                                         <label class="label" for="publicar_en">Fecha y hora</label>
                                         <input type="datetime-local" id="publicar_en" name="publicar_en" class="input"
                                                value="{{ $fechaProgramada }}" min="{{ now()->addMinutes(5)->format('Y-m-d\TH:i') }}">
-                                        @error('publicar_en')<span class="hint" style="color:var(--rose);">⚠ {{ $message }}</span>@enderror
+                                        @error('publicar_en')<span class="hint" style="color:var(--rose);">{{ $message }}</span>@enderror
                                     </div>
                                 @endif
 
                                 @if($comunicado->estado !== 'publicado' && $revisores->isNotEmpty())
                                     <label class="check">
                                         <input type="checkbox" id="necesita-revision" {{ $pideRevision ? 'checked' : '' }}>
-                                        <span style="font-size:13.5px;"><strong>🔎 Necesita revisión</strong><br><span class="hint">Una persona de RH lo revisa antes de publicarlo.</span></span>
+                                        <span style="font-size:13.5px;"><strong>Necesita revisión</strong><br><span class="hint">Una persona de RH lo revisa antes de publicarlo.</span></span>
                                     </label>
 
                                     <div class="field" id="campo-revisor" hidden>
@@ -356,12 +355,12 @@
                                                 <option value="{{ $revisor->id }}" {{ (string) old('revisor_id', $comunicado->revisor_id) === (string) $revisor->id ? 'selected' : '' }}>{{ $revisor->name }}</option>
                                             @endforeach
                                         </select>
-                                        @error('revisor_id')<span class="hint" style="color:var(--rose);">⚠ {{ $message }}</span>@enderror
+                                        @error('revisor_id')<span class="hint" style="color:var(--rose);">{{ $message }}</span>@enderror
                                     </div>
 
                                     <button type="submit" class="btn btn-gold" id="btn-revision" hidden
                                             onclick="document.getElementById('accion').value = 'revision';">
-                                        🔎 Enviar a revisión
+                                        Enviar a revisión
                                     </button>
                                 @endif
 
@@ -381,20 +380,20 @@
                                 <label class="check" style="padding:10px 12px;">
                                     <input type="hidden" name="enviar_push" value="0">
                                     <input type="checkbox" name="enviar_push" value="1" {{ old('enviar_push', $comunicado->enviar_push ?? true) ? 'checked' : '' }}>
-                                    <span style="font-size:13px;"><strong>🔔 Enviar notificación push</strong><br><span class="hint">A los destinatarios que tienen la app, al publicarse.</span></span>
+                                    <span style="font-size:13px;"><strong>Enviar notificación push</strong><br><span class="hint">A los destinatarios que tienen la app, al publicarse.</span></span>
                                 </label>
 
                                 <label class="check" style="padding:10px 12px;">
                                     <input type="hidden" name="enviar_correo" value="0">
                                     <input type="checkbox" name="enviar_correo" value="1" {{ old('enviar_correo', ($comunicado->enviar_correo ?? 'automatico') !== 'ninguno') ? 'checked' : '' }}>
-                                    <span style="font-size:13px;"><strong>📧 Enviar por correo</strong><br><span class="hint" id="resumen-correo">Calculando…</span></span>
+                                    <span style="font-size:13px;"><strong>Enviar por correo</strong><br><span class="hint" id="resumen-correo">Calculando…</span></span>
                                 </label>
 
                                 @if($comunicado->estado === 'publicado' && $comunicado->publicado_en)
                                     <span class="hint">Publicado el {{ $comunicado->publicado_en->locale('es')->isoFormat('D [de] MMMM [a las] H:mm') }}. La push ya se envió; los cambios no la repiten.</span>
                                 @endif
                                 @if($comunicado->correo_enviado_en)
-    <span class="hint">📧 El correo se envió el {{ $comunicado->correo_enviado_en->locale('es')->isoFormat('D [de] MMMM [a las] H:mm') }} desde {{ $comunicado->remitente }}.</span>
+    <span class="hint">El correo se envió el {{ $comunicado->correo_enviado_en->locale('es')->isoFormat('D [de] MMMM [a las] H:mm') }} desde {{ $comunicado->remitente }}.</span>
 @endif
                             </div>
                         </div>
@@ -407,7 +406,7 @@
                                     @if($comunicado->imagen_url)
                                         <img src="{{ $comunicado->imagen_url }}" id="imagen-preview" alt="">
                                     @else
-                                        <span class="vacia" id="imagen-vacia">📷<br>Toca para elegir una imagen<br><small>JPG, PNG o WEBP de hasta 2 MB</small></span>
+                                        <span class="vacia" id="imagen-vacia"><svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" style="color:var(--brand,#6A2C75); margin:0 auto;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg><br>Toca para elegir una imagen<br><small>JPG, PNG o WEBP de hasta 2 MB</small></span>
                                         <img id="imagen-preview" alt="" style="display:none;">
                                     @endif
                                     <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp" id="imagen-input">
@@ -449,7 +448,7 @@
                                     <label class="check">
                                         <input type="hidden" name="usar_plantilla" value="0">
                                         <input type="checkbox" name="usar_plantilla" value="1" {{ old('usar_plantilla', $comunicado->usar_plantilla) ? 'checked' : '' }}>
-                                        <span style="font-size:13.5px;"><strong>🖼 Generar imagen con la plantilla de RH</strong><br><span class="hint">Logo, encabezado, texto y firma. Se actualiza en cada guardado.</span></span>
+                                        <span style="font-size:13.5px;"><strong>Generar imagen con la plantilla de RH</strong><br><span class="hint">Logo, encabezado, texto y firma. Se actualiza en cada guardado.</span></span>
                                     </label>
                                 @endif
 
@@ -462,7 +461,7 @@
                                 <label class="check">
                                     <input type="hidden" name="fijado" value="0">
                                     <input type="checkbox" name="fijado" value="1" {{ old('fijado', $comunicado->fijado) ? 'checked' : '' }}>
-                                    <span style="font-size:13.5px;"><strong>📌 Fijar arriba</strong><br><span class="hint">Aparece primero hasta que lo quites o lo archives.</span></span>
+                                    <span style="font-size:13.5px;"><strong>Fijar arriba</strong><br><span class="hint">Aparece primero hasta que lo quites o lo archives.</span></span>
                                 </label>
                             </div>
                         </div>
@@ -521,7 +520,7 @@
                 const programar = document.querySelector('input[name=cuando]:checked')?.value === 'programar';
                 campo.hidden = !programar;
                 fecha.required = programar;
-                publicar.textContent = programar ? '⏰ Programar publicación' : 'Publicar ahora';
+                publicar.textContent = programar ? 'Programar publicación' : 'Publicar ahora';
                 publicar.dataset.confirmar = programar
                     ? 'Se publicará solo en la fecha y hora elegidas. ¿Continuar?'
                     : 'Al publicarlo, lo verán sus destinatarios. ¿Continuar?';

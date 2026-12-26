@@ -214,13 +214,13 @@ class ComunicadosService
      */
     private function avisarPorPush(Comunicado $comunicado): void
     {
-        $iconos = ['aviso' => '📢', 'noticia' => '📰', 'red_social' => '📱', 'cumpleanos' => '🎂', 'aniversario' => '🏅'];
+        // Sin emojis: el título va tal cual
 
-        // Si el título ya empieza con un emoji (como "🎉 Festejo..."), no se le agrega otro
+        // (Antes se le anteponía un emoji según el tipo)
         $yaTraeIcono = ! preg_match('/^[\p{L}\p{N}¡¿«"]/u', $comunicado->titulo);
         $titulo = $yaTraeIcono
             ? $comunicado->titulo
-            : trim(($iconos[$comunicado->tipo] ?? '📣') . ' ' . $comunicado->titulo);
+            : $comunicado->titulo;
 
         try {
             $enviados = $this->push->enviarAMuchos(

@@ -24,7 +24,7 @@
         <!-- Botón de descarga -->
         <a href="{{ asset('apk/dasavena-1.apk') }}" download
            class="inline-block px-4 py-2 text-white transition bg-purple-600 rounded hover:bg-purple-700">
-            📱 Descargar APK
+            Descargar APK
         </a>
     </div>
 </section>

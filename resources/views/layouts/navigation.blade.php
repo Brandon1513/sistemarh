@@ -426,10 +426,6 @@
                     </button>
                     <div class="nav-dropdown-panel" :class="{ 'show': activeDropdown === 'media' }">
                         <div class="panel-header">Contenido</div>
-                        <a href="{{ route('noticias.index') }}" class="panel-item {{ request()->routeIs('noticias.*') ? 'active' : '' }}">
-                            <div class="panel-item-icon" style="background:#f3eef5; color:#6A2C75;">{!! $icono('noticias') !!}</div>
-                            Noticias
-                        </a>
                         <a href="{{ route('carrusel.index') }}" class="panel-item {{ request()->routeIs('carrusel.*') ? 'active' : '' }}">
                             <div class="panel-item-icon" style="background:#f3eef5; color:#6A2C75;">{!! $icono('imagen') !!}</div>
                             Carrusel
@@ -605,9 +601,6 @@
                 <div class="mob-divider"></div>
                 <div class="mob-section">
                     <p class="mob-section-label">Multimedia</p>
-                    <a href="{{ route('noticias.index') }}" class="mob-link {{ request()->routeIs('noticias.*') ? 'active' : '' }}">
-                        <span class="mob-icon">{!! $icono('noticias') !!}</span> Noticias
-                    </a>
                     <a href="{{ route('carrusel.index') }}" class="mob-link {{ request()->routeIs('carrusel.*') ? 'active' : '' }}">
                         <span class="mob-icon">{!! $icono('imagen') !!}</span> Carrusel
                     </a>

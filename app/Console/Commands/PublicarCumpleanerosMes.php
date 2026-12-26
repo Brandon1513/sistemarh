@@ -24,7 +24,7 @@ class PublicarCumpleanerosMes extends Command
         $comunicado = $celebraciones->publicarListaMes($mes, (bool) $this->option('forzar'));
 
         $this->line($comunicado
-            ? "🎂 Publicada: {$comunicado->titulo}"
+            ? "Publicada: {$comunicado->titulo}"
             : 'No se publicó (ya existía, o nadie cumple años ese mes). Usa --forzar para regenerarla.');
 
         return self::SUCCESS;
