@@ -74,6 +74,16 @@
 
                             <div class="ficha" id="ficha"></div>
 
+                            <div class="field" id="campo-nombre" hidden>
+                                <label class="label" for="nombre">Nombre en la tarjeta</label>
+                                <input type="text" id="nombre" name="nombre" class="input" maxlength="60" placeholder="Un nombre y un apellido">
+                                <span class="hint" id="nombre-hint">Un nombre y un apellido. Corrígelo si salió al revés.</span>
+                                <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text); margin-top:4px;">
+                                    <input type="checkbox" name="guardar" value="1" checked style="accent-color:var(--brand);">
+                                    Guardar este nombre para las tarjetas automáticas
+                                </label>
+                            </div>
+
                             <div class="field" id="campo-fecha" hidden>
                                 <label class="label" for="fecha">Aniversario a la fecha</label>
                                 <input type="date" id="fecha" name="fecha" class="input">
@@ -140,7 +150,7 @@
 
             function pintarFicha() {
                 const e = empleados.find(x => String(x.id) === $('empleado_id').value);
-                if (!e) { $('ficha').classList.remove('show'); return; }
+                if (!e) { $('ficha').classList.remove('show'); $('campo-nombre').hidden = true; return; }
                 const filas = [
                     `<strong>${e.nombre}</strong>${e.puesto ? ' · ' + e.puesto : ''}`,
                     `Cumpleaños: ${e.nacimiento ?? 'sin fecha'} · Ingreso: ${e.ingreso ?? 'sin fecha'}`,
@@ -200,9 +210,23 @@
                 setTimeout(() => $('txt-copiar').textContent = 'Copiar imagen', 2000);
             });
 
+            // Al elegir a alguien, se propone su nombre para la tarjeta
+            function elegir() {
+                const e = empleados.find(x => String(x.id) === $('empleado_id').value);
+                if (e) {
+                    $('nombre').value = e.tarjeta;
+                    $('campo-nombre').hidden = false;
+                    $('nombre-hint').textContent = e.definido
+                        ? 'Este nombre ya está guardado para sus tarjetas.'
+                        : 'Lo propone la intranet a partir del nombre completo. Corrígelo si salió al revés.';
+                }
+                actualizar();
+            }
+
             $('buscar').addEventListener('input', pintarLista);
-            $('empleado_id').addEventListener('change', actualizar);
-            form.addEventListener('change', e => { if (e.target.id !== 'empleado_id') actualizar(); });
+            $('empleado_id').addEventListener('change', elegir);
+            $('nombre').addEventListener('input', actualizar);
+            form.addEventListener('change', e => { if (!['empleado_id', 'nombre'].includes(e.target.id) && e.target.name !== 'guardar') actualizar(); });
 
             pintarLista();
         })();

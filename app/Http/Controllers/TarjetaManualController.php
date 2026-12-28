@@ -23,10 +23,12 @@ class TarjetaManualController extends Controller
     {
         $empleados = User::where('incluir_celebraciones', true)
             ->orderBy('name')
-            ->get(['id', 'name', 'clave_empleado', 'puesto_empleado', 'fecha_nacimiento', 'fecha_ingreso', 'foto_oficial'])
+            ->get(['id', 'name', 'nombre_tarjeta', 'clave_empleado', 'puesto_empleado', 'fecha_nacimiento', 'fecha_ingreso', 'foto_oficial'])
             ->map(fn (User $u) => [
                 'id'         => $u->id,
                 'nombre'     => $u->name,
+                'tarjeta'    => GeneradorTarjetas::nombreTarjeta($u),
+                'definido'   => filled($u->nombre_tarjeta),
                 'clave'      => $u->clave_empleado,
                 'puesto'     => $u->puesto_empleado,
                 'nacimiento' => $u->fecha_nacimiento?->locale('es')->isoFormat('D [de] MMMM'),
@@ -50,7 +52,7 @@ class TarjetaManualController extends Controller
     /** La misma imagen, como archivo para descargar. */
     public function descargar(Request $request)
     {
-        [$png, $nombre] = $this->armar($request);
+        [$png, $nombre] = $this->armar($request, guardar: true);
 
         return response($png)
             ->header('Content-Type', 'image/png')
@@ -59,21 +61,30 @@ class TarjetaManualController extends Controller
     }
 
     /** @return array{0: string, 1: string} [png, nombre del archivo] */
-    private function armar(Request $request): array
+    private function armar(Request $request, bool $guardar = false): array
     {
         $datos = $request->validate([
             'tipo'        => 'required|in:cumpleanos,aniversario',
             'empleado_id' => 'required|integer|exists:users,id',
             'fecha'       => 'nullable|date',
+            'nombre'      => 'nullable|string|max:60',
+            'guardar'     => 'nullable|boolean',
         ], [
             'empleado_id.required' => 'Elige a la persona.',
         ]);
 
         $persona = User::findOrFail($datos['empleado_id']);
-        $slug = Str::slug(GeneradorTarjetas::nombreCorto($persona->name));
+        $nombre = trim((string) ($datos['nombre'] ?? '')) ?: null;
+
+        // Al descargar, si RH corrigió el nombre y marcó "guardar", lo usan también las automáticas
+        if ($guardar && $nombre && $request->boolean('guardar') && $nombre !== $persona->nombre_tarjeta) {
+            $persona->forceFill(['nombre_tarjeta' => $nombre])->save();
+        }
+
+        $slug = Str::slug($nombre ?: GeneradorTarjetas::nombreTarjeta($persona));
 
         if ($datos['tipo'] === 'cumpleanos') {
-            return [$this->generador->cumpleanosPng($persona), "cumpleanos-{$slug}.png"];
+            return [$this->generador->cumpleanosPng($persona, $nombre), "cumpleanos-{$slug}.png"];
         }
 
         if (! $persona->fecha_ingreso) {
@@ -89,6 +100,6 @@ class TarjetaManualController extends Controller
             throw ValidationException::withMessages(['fecha' => 'A esa fecha todavía no cumple un año en la empresa.']);
         }
 
-        return [$this->generador->aniversarioPng($persona, $dia), "aniversario-{$slug}.png"];
+        return [$this->generador->aniversarioPng($persona, $dia, $nombre), "aniversario-{$slug}.png"];
     }
 }

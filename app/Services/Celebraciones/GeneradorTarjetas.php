@@ -30,30 +30,33 @@ class GeneradorTarjetas
 
     // ─── Tarjeta manual (RH la descarga para mandarla por WhatsApp; no se guarda ni se publica) ───
 
-    /** El PNG de cumpleaños, sin guardarlo. */
-    public function cumpleanosPng(User $persona): string
+    /** El PNG de cumpleaños, sin guardarlo. $nombre: el que RH escribió en la pantalla, si lo cambió. */
+    public function cumpleanosPng(User $persona, ?string $nombre = null): string
     {
-        return $this->renderizar('cumpleanos', $this->datosCumpleanos($persona), $persona);
+        return $this->renderizar('cumpleanos', $this->datosCumpleanos($persona, $nombre), $persona);
     }
 
     /** El PNG de aniversario a la fecha $dia, sin guardarlo. */
-    public function aniversarioPng(User $persona, Carbon $dia): string
+    public function aniversarioPng(User $persona, Carbon $dia, ?string $nombre = null): string
     {
-        return $this->renderizar('aniversario', $this->datosAniversario($persona, $dia), $persona);
+        return $this->renderizar('aniversario', $this->datosAniversario($persona, $dia, $nombre), $persona);
     }
 
-    private function datosCumpleanos(User $persona): array
+    private function datosCumpleanos(User $persona, ?string $nombre = null): array
     {
-        return ['nombre' => self::primerNombre($persona->name)];
+        return [
+            'nombre' => $nombre ?: self::nombreTarjeta($persona),
+            'PUESTO' => self::puesto($persona),
+        ];
     }
 
-    private function datosAniversario(User $persona, Carbon $dia): array
+    private function datosAniversario(User $persona, Carbon $dia, ?string $nombre = null): array
     {
         $anios = $persona->aniosEnLaEmpresa($dia);
 
         return [
-            'NOMBRE'        => mb_strtoupper(self::nombreCorto($persona->name)),
-            'PUESTO'        => mb_strtoupper((string) $persona->puesto_empleado),
+            'NOMBRE'        => mb_strtoupper($nombre ?: self::nombreTarjeta($persona)),
+            'PUESTO'        => self::puesto($persona),
             'ANIOS'         => $anios . ($anios === 1 ? ' AÑO' : ' AÑOS'),
             'FECHA_INGRESO' => $persona->fecha_ingreso?->format('d-m-Y') ?? '',
         ];
@@ -83,6 +86,42 @@ class GeneradorTarjetas
     }
 
     // ─── Nombres ─────────────────────────────────────────────────────────────
+
+    /**
+     * Un nombre y un apellido para las tarjetas: "Laura López".
+     * Si RH ya lo definió (users.nombre_tarjeta), se usa ese. Si no, se adivina suponiendo
+     * "Nombre(s) Apellido Apellido": el primer nombre y el penúltimo (apellido paterno).
+     * Para quien está capturado al revés ("López Landeros Laura Lorena") hay que llenar
+     * nombre_tarjeta: con empleados:nombres-tarjeta o desde la pantalla de la tarjeta.
+     */
+    public static function nombreTarjeta(User $persona): string
+    {
+        if (filled($persona->nombre_tarjeta)) {
+            return trim($persona->nombre_tarjeta);
+        }
+
+        $partes = Str::of($persona->name)->squish()->explode(' ')->filter()->values();
+
+        $nombre = $partes->count() <= 2
+            ? $partes->implode(' ')
+            : $partes->first() . ' ' . $partes[$partes->count() - 2];
+
+        return self::bonito($nombre);
+    }
+
+    /** El puesto, en altas y bajas normales si viene todo en mayúsculas. */
+    public static function puesto(User $persona): string
+    {
+        return self::bonito(trim((string) $persona->puesto_empleado));
+    }
+
+    /** "LAURA LOPEZ" → "Laura Lopez"; lo que ya trae minúsculas se respeta. */
+    private static function bonito(string $texto): string
+    {
+        return $texto !== '' && $texto === mb_strtoupper($texto)
+            ? mb_convert_case(mb_strtolower($texto), MB_CASE_TITLE)
+            : $texto;
+    }
 
     /** "Jocelin Susana Ávila López" → "Jocelin" */
     public static function primerNombre(string $nombre): string
