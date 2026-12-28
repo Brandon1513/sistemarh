@@ -37,7 +37,7 @@ class CelebracionesService
             return null;
         }
 
-        $nombre = GeneradorTarjetas::primerNombre($persona->name);
+        $nombre = GeneradorTarjetas::nombreTarjeta($persona);
         $puesto = $persona->puesto_empleado ? ", {$persona->puesto_empleado}" : '';
 
         $comunicado = $this->crear('cumpleanos', [
@@ -63,7 +63,7 @@ class CelebracionesService
             return null;
         }
 
-        $nombre = GeneradorTarjetas::primerNombre($persona->name);
+        $nombre = GeneradorTarjetas::nombreTarjeta($persona);
         $anios = $persona->aniosEnLaEmpresa($dia);
         $textoAnios = $anios . ($anios === 1 ? ' año' : ' años');
         $puesto = $persona->puesto_empleado ? ", {$persona->puesto_empleado}," : '';

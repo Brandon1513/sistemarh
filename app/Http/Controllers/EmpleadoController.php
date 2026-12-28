@@ -61,6 +61,7 @@ class EmpleadoController extends Controller
     {
         return [
             'fecha_nacimiento'      => 'nullable|date|before:today|after:1930-01-01',
+            'nombre_tarjeta'        => 'nullable|string|max:60',
             'turno'                 => ['nullable', Rule::in(array_keys(User::TURNOS))],
             'foto_oficial'          => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'quitar_foto_oficial'   => 'nullable|boolean',
@@ -74,6 +75,7 @@ class EmpleadoController extends Controller
     private function guardarCelebraciones(User $user, Request $request): void
     {
         $user->fecha_nacimiento      = $request->input('fecha_nacimiento') ?: null;
+        $user->nombre_tarjeta        = trim((string) $request->input('nombre_tarjeta')) ?: null;
         $user->turno                 = $request->input('turno') ?: null;
         $user->incluir_celebraciones = $request->boolean('incluir_celebraciones');
 

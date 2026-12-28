@@ -43,6 +43,8 @@ return [
             'elementos'    => [
                 ['tipo' => 'texto', 'texto' => '¡Feliz Cumpleaños', 'fuente' => 'manuscrita', 'tamano' => 100, 'ancho' => 1110, 'color' => 'morado', 'y' => 610],
                 ['tipo' => 'texto', 'texto' => '{nombre}!', 'fuente' => 'manuscrita', 'tamano' => 100, 'ancho' => 1000, 'color' => 'morado', 'y' => 735],
+                // El puesto, entre el nombre y la foto (si se encima, baja o sube "y")
+                ['tipo' => 'texto', 'texto' => '{PUESTO}', 'fuente' => 'negrita', 'tamano' => 30, 'ancho' => 1100, 'color' => 'morado', 'y' => 792],
                 ['tipo' => 'foto', 'x' => 437, 'y' => 821, 'ancho' => 670, 'alto' => 899, 'forma' => 'rectangulo', 'borde' => 'morado', 'grosor' => 11],
                 [
                     'tipo' => 'parrafo',
@@ -69,13 +71,15 @@ return [
             'elementos'    => [
                 ['tipo' => 'texto', 'texto' => '¡Felicidades!', 'fuente' => 'manuscrita', 'tamano' => 120, 'ancho' => 812, 'color' => 'blanco', 'y' => 462],
                 ['tipo' => 'texto', 'texto' => '{NOMBRE}', 'fuente' => 'grande', 'tamano' => 48, 'ancho' => 680, 'color' => 'blanco', 'y' => 612],
+                // El puesto, debajo del nombre
+                ['tipo' => 'texto', 'texto' => '{PUESTO}', 'fuente' => 'texto', 'tamano' => 24, 'ancho' => 700, 'color' => 'blanco', 'y' => 660],
                 [
                     'tipo' => 'parrafo',
                     'texto' => 'Hoy nos llena de orgullo celebrar un año más de tu colaboración y tenacidad, trabajando juntos por Dasavena',
                     'fuente' => 'texto',
                     'tamano' => 23,
                     'color' => 'blanco',
-                    'y' => 735,
+                    'y' => 755, // antes 735: bajó un poco para dejarle lugar al puesto
                     'ancho' => 690,
                     'interlineado' => 40
                 ],
